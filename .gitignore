@@ -1,0 +1,7 @@
+data/raw/*
+!data/raw/.gitkeep
+indexes/
+idx_smoke/
+__pycache__/
+.ipynb_checkpoints/
+.pytest_cache/

@@ -1,0 +1,2 @@
+# Fine riga LF per tutti: evita problemi quando chi usa Windows lavora dentro il container Linux
+* text=auto eol=lf

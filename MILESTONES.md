@@ -2,7 +2,7 @@
 
 ## Ruoli e ordine della presentazione
 
-Ognuno presenta **solo** ciò che ha costruito, in un blocco unico. Il microfono passa due volte.
+Gruppo: **Antonio, Matteo, Elena**. Ognuno presenta **solo** ciò che ha costruito, in un blocco unico. Il microfono passa due volte.
 
 | Ordine | Ruolo | Costruisce | Presenta | Durata |
 |---|---|---|---|---|
@@ -19,20 +19,20 @@ Carico di lavoro: ognuno ha una fase pesante. **B** lun–mer (cammino critico),
 **Fatto quando:** tutti e tre hanno `Smoke test OK`, il repository è su GitHub, i ruoli A/C sono assegnati, la sezione "Decisioni" del README è compilata.
 
 - **A**
-  - [ ] Scaricare il dataset Mentor "tables" in `data/raw/` e ispezionarlo: formato dei file, encoding, intestazioni, dimensione totale
-  - [ ] Proporre le regole di normalizzazione e dei valori nulli, con esempi reali tratti dal dataset
+  - [ ] Scaricare `tables.tar.gz` in `data/raw/` e creare i campioni `tables_10k.jsonl` e `tables_100k.jsonl` (comandi nel README)
+  - [x] Formato del dataset ispezionato e documentato in cima a `src/loader.py` (fatto da B su un campione)
   - [ ] Scrivere al professore: con "relazione" alla slide 5 intende le slide o un documento a parte?
 - **B**
   - [x] Creare il repository GitHub dallo zip e fare il push
   - [x] Verificare il Dev Container (Windows + WSL Ubuntu: `Smoke test OK`) e documentare il setup nel README
-  - [ ] Invitare A e C come collaboratori
+  - [ ] Invitare Matteo ed Elena come collaboratori
   - [ ] Aiutare A e C se lo smoke test fallisce
-  - [ ] (anticipo di M1) Iniziare `indexer.py` su colonne di prova scritte in memoria, senza aspettare loader e dataset di test
+  - [x] (anticipo di M1) `indexer.py` + `tests/test_indexer.py` su colonne di prova scritte in memoria
 - **C**
   - [ ] Elencare i casi da coprire nel dataset di test: pareggi, valori duplicati nella colonna, nulli, maiuscole/minuscole, nessun overlap, auto-match con la tabella query
 - **Tutti – riunione di 1 ora lunedì**
-  - [ ] Assegnare i ruoli A e C (aggiornare la tabella nel README)
-  - [ ] Compilare "Decisioni" nel README
+  - [ ] Assegnare i ruoli A e C tra Matteo ed Elena (aggiornare la tabella nel README)
+  - [ ] Confermare le proposte della sezione "Decisioni" del README
   - [ ] Confermare i contratti delle funzioni (`Column`, `Result`, firme di `merge_list` / `brute_force`)
 
 ## M1 – Componenti di base · lun 7 → mar 8
@@ -40,13 +40,13 @@ Carico di lavoro: ognuno ha una fase pesante. **B** lun–mer (cammino critico),
 **Fatto quando:** l'indice del dataset completo viene costruito senza errori e `brute_force` passa i test sul dataset a mano.
 
 - **A**
-  - [ ] `loader.py` funzionante su `data/raw/` e su `data/test/` (le tabelle di test usano **lo stesso formato** di Mentor)
+  - [ ] `loader.py` funzionante su `tables_10k.jsonl`, sul `.tar.gz` completo (streaming) e su `data/test/` (le tabelle di test usano **lo stesso formato JSON Lines** di Mentor)
   - [ ] Prime statistiche: numero di tabelle, medie di righe/colonne/nulli
 - **B**
-  - [ ] `indexer.py` funzionante su `data/test/` (con SimpleTextCodec per vedere le posting list), poi sul dataset completo
-  - [ ] Annotare i tempi di indicizzazione e la dimensione dell'indice
+  - [ ] `indexer.py` collegato a `loader.py`: indice di `tables_10k.jsonl`, poi di `tables_100k.jsonl`
+  - [ ] Annotare tempi di indicizzazione e dimensione dell'indice per ogni dimensione
 - **C**
-  - [ ] Tabelle in `data/test/` + `expected.json` (top-k calcolate **a mano**)
+  - [ ] Tabelle in `data/test/tables_test.jsonl` (stesso formato di Mentor, una tabella per riga) + `expected.json` (top-k calcolate **a mano**)
   - [ ] `bruteforce.py` + `test_correctness.py`: brute force == atteso
 
 > Dipendenza: B e C hanno bisogno di `loader.py` entro **martedì a pranzo** (la riunione è slittata a lunedì). Nel frattempo B lavora su colonne di prova scritte in memoria (oggetti `Column`), che non dipendono dal formato del dataset.
@@ -73,9 +73,10 @@ Carico di lavoro: ognuno ha una fase pesante. **B** lun–mer (cammino critico),
 - **C**
   - [ ] Correttezza sul dataset reale: MergeList vs brute force su un campione di query (% di top-k identiche)
   - [ ] Efficienza: tempo vs |Q|, tempo vs k, tempo vs lunghezza totale delle posting list lette; MergeList vs brute force
+  - [ ] **Scalabilità** (grafico per la relazione): tempo di MergeList a 10k, 100k e ~550k tabelle, con gli stessi tipi di query
   - [ ] Per ogni esperimento: obiettivo, metrica, risultato in una riga (servono per le slide)
 - **B**
-  - [ ] Metriche dell'indice (tempo, dimensione) sul dataset completo
+  - [ ] Metriche dell'indice (tempo, dimensione) sul dataset completo → con quelle di 10k e 100k formano il grafico di **scalabilità** dell'indicizzazione
   - [ ] Supporto a C sulle prestazioni (profiling se MergeList è troppo lento)
   - [ ] Elenco scritto delle sfide tecniche incontrate, con la soluzione adottata
 - **A**

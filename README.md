@@ -84,9 +84,9 @@ Il piano giorno per giorno è in **[MILESTONES.md](MILESTONES.md)**.
 
 | Ordine in presentazione | Ruolo | Persona |
 |---|---|---|
-| 1 | A – Dati (introduzione + dataset) | _da assegnare_ |
+| 1 | A – Dati (introduzione + dataset) | _Matteo o Elena_ |
 | 2 | B – Lucene (algoritmo + sfide tecniche) | Antonio |
-| 3 | C – Valutazione (esperimenti + demo) | _da assegnare_ |
+| 3 | C – Valutazione (esperimenti + demo) | _Matteo o Elena_ |
 
 ## Regole del gruppo
 
@@ -94,10 +94,43 @@ Il piano giorno per giorno è in **[MILESTONES.md](MILESTONES.md)**.
 - I **contratti** in `loader.py`, `mergelist.py`, `bruteforce.py` non si cambiano senza avvisare tutti.
 - Ogni script che usa Lucene chiama `lucene_env.init()` prima degli import `org.apache.lucene...`.
 
-## Decisioni (da compilare il primo giorno)
+## Dataset
 
-- Normalizzazione: minuscole? strip? Unicode NFKC? → _..._
-- Valori considerati nulli: → _..._
-- Valori numerici: tenuti / scartati → _..._
-- Intestazioni: la prima riga è sempre l'header? → _..._
-- k usati negli esperimenti: → _..._
+Scaricare `tables.tar.gz` dal GitLab del progetto Mentor (solo la cartella *tables*) e metterlo in `data/raw/`.
+Contiene un unico file `tables.json` da 15,3 GB in formato **JSON Lines** (una tabella per riga).
+Il formato dettagliato e le trappole osservate sono descritti in cima a `src/loader.py`.
+
+**Non estrarre l'archivio.** Per sviluppare si usa un campione delle prime 10.000 tabelle
+(terminale Ubuntu o Mac, dentro `data/raw/`):
+
+```bash
+tar xzOf tables.tar.gz | head -n 10000 > tables_10k.jsonl
+```
+
+Il messaggio `Broken pipe` o `Cannot write` di `tar` è normale. Il dataset completo si usa
+solo per le statistiche finali e gli esperimenti, leggendolo direttamente dal `.tar.gz`.
+
+| File | Tabelle | Uso |
+|---|---|---|
+| `tables_10k.jsonl` | 10.000 | Sviluppo e debug quotidiano |
+| `tables_100k.jsonl` | 100.000 | Prove intermedie + esperimento di scalabilità |
+| `tables.tar.gz` | ~550.000 | Statistiche ed esperimenti finali |
+
+```bash
+tar xzOf tables.tar.gz | head -n 100000 > tables_100k.jsonl
+```
+
+**Attenzione:** i campioni sono le *prime* N tabelle del file, non un campione casuale.
+Nessuna statistica da presentare va calcolata sui campioni.
+
+## Decisioni (da confermare in riunione)
+
+Proposte basate sul campione reale:
+
+- Normalizzazione: minuscole + strip + Unicode NFKC → _..._
+- Valori nulli: `""`, `—`, `-`, `null`, `none`, `nan`, `n/a` → _..._
+- Valori numerici: scartati, come nel paper JOSIE (join privi di significato) → _..._
+- Intestazioni: le celle `isHeader=true` (anche fuori dalla riga 0) sono escluse dai valori;
+  nome colonna = prima cella header dall'alto → _..._
+- Identificativo tabella: `_id["$oid"]` → _..._
+- k usati negli esperimenti: 1, 5, 10, 20 → _..._

@@ -14,20 +14,24 @@ Carico di lavoro: ognuno ha una fase pesante. **B** lun–mer (cammino critico),
 
 ---
 
-## M0 – Setup e decisioni · sab 5 → dom 6
+## M0 – Setup e decisioni · sab 5 → lun 7 (riunione lunedì)
 
-**Fatto quando:** tutti e tre hanno `Smoke test OK`, il repository è su GitHub, la sezione "Decisioni" del README è compilata.
+**Fatto quando:** tutti e tre hanno `Smoke test OK`, il repository è su GitHub, i ruoli A/C sono assegnati, la sezione "Decisioni" del README è compilata.
 
 - **A**
   - [ ] Scaricare il dataset Mentor "tables" in `data/raw/` e ispezionarlo: formato dei file, encoding, intestazioni, dimensione totale
   - [ ] Proporre le regole di normalizzazione e dei valori nulli, con esempi reali tratti dal dataset
   - [ ] Scrivere al professore: con "relazione" alla slide 5 intende le slide o un documento a parte?
 - **B**
-  - [ ] Creare il repository GitHub dallo zip, fare il push, invitare A e C
-  - [ ] Verificare il Dev Container e aiutare A e C se lo smoke test fallisce
+  - [x] Creare il repository GitHub dallo zip e fare il push
+  - [x] Verificare il Dev Container (Windows + WSL Ubuntu: `Smoke test OK`) e documentare il setup nel README
+  - [ ] Invitare A e C come collaboratori
+  - [ ] Aiutare A e C se lo smoke test fallisce
+  - [ ] (anticipo di M1) Iniziare `indexer.py` su colonne di prova scritte in memoria, senza aspettare loader e dataset di test
 - **C**
   - [ ] Elencare i casi da coprire nel dataset di test: pareggi, valori duplicati nella colonna, nulli, maiuscole/minuscole, nessun overlap, auto-match con la tabella query
-- **Tutti – riunione di 1 ora domenica**
+- **Tutti – riunione di 1 ora lunedì**
+  - [ ] Assegnare i ruoli A e C (aggiornare la tabella nel README)
   - [ ] Compilare "Decisioni" nel README
   - [ ] Confermare i contratti delle funzioni (`Column`, `Result`, firme di `merge_list` / `brute_force`)
 
@@ -45,7 +49,7 @@ Carico di lavoro: ognuno ha una fase pesante. **B** lun–mer (cammino critico),
   - [ ] Tabelle in `data/test/` + `expected.json` (top-k calcolate **a mano**)
   - [ ] `bruteforce.py` + `test_correctness.py`: brute force == atteso
 
-> Dipendenza: B e C hanno bisogno di `loader.py` entro **lunedì sera**. Finché non è pronto, B usa un loader provvisorio solo per `data/test/`.
+> Dipendenza: B e C hanno bisogno di `loader.py` entro **martedì a pranzo** (la riunione è slittata a lunedì). Nel frattempo B lavora su colonne di prova scritte in memoria (oggetti `Column`), che non dipendono dal formato del dataset.
 
 ## M2 – MergeList corretto · mer 9
 

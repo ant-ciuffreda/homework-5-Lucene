@@ -3,15 +3,63 @@
 Dato un insieme di valori (la colonna query), trovare le k colonne del dataset con l'intersezione
 più grande, usando MergeList su un indice inverso Apache Lucene (PyLucene).
 
-## Setup (una volta sola, ~15 minuti + download immagine ~1,4 GB)
+## Setup (una volta sola, ~30 minuti + download immagine ~550 MB compressi)
 
-1. In VS Code installate l'estensione **Dev Containers** (Microsoft).
-2. **Solo Windows:** clonate il repository *dentro WSL2* (es. `~/progetti/hw5` nel terminale Ubuntu),
-   non in `C:\...`. Dal filesystem Windows i container leggono e scrivono molto più lentamente,
-   e i tempi misurati negli esperimenti sarebbero falsati.
-3. `git clone <url>` → apri la cartella in VS Code → `F1` → **Dev Containers: Reopen in Container**.
-4. Al primo avvio parte da solo lo smoke test. Deve stampare `Smoke test OK`.
-   Per rilanciarlo: `python -m src.smoke_test`
+Requisiti: Docker Desktop avviato, VS Code con le estensioni **Dev Containers** e (solo Windows) **WSL**, entrambe di Microsoft.
+
+### Windows (percorso testato)
+
+1. PowerShell **come amministratore**: `wsl --install -d Ubuntu`, poi crea utente e password Linux.
+2. PowerShell: `wsl --set-default Ubuntu`
+3. Docker Desktop → **Settings → WSL integration** → attiva **Ubuntu** → **Apply**.
+4. Nel **terminale Ubuntu**:
+   ```bash
+   cd ~
+   git clone https://github.com/ant-ciuffreda/homework-5-Lucene.git
+   cd homework-5-Lucene
+   code .
+   ```
+5. In basso a sinistra in VS Code deve comparire **`WSL: Ubuntu`**. Nel terminale di VS Code, `docker version` deve mostrare sia *Client* sia *Server*.
+6. `F1` → **Dev Containers: Reopen in Container**. Il primo avvio scarica l'immagine (può richiedere parecchi minuti).
+7. Alla fine deve comparire `Smoke test OK`. Per rilanciarlo: `python -m src.smoke_test`
+
+**Non** clonare in `C:\...`: il container è più lento e i tempi degli esperimenti risulterebbero falsati.
+
+### Mac
+
+L'immagine di PyLucene esiste sia per Mac Apple Silicon (M1/M2/M3/M4) sia per Intel: gira nativa, senza emulazione.
+
+1. **Docker Desktop per Mac**: scarica la versione giusta per il tuo chip (menu Apple → *Informazioni su questo Mac* → *Chip*: "Apple M…" = Apple Silicon, "Intel" = Intel). Avvialo e aspetta *Engine running* in basso a sinistra.
+2. **Memoria di Docker**: Docker Desktop → **Settings → Resources** → *Memory* almeno **6 GB**, poi **Apply & restart**. La JVM di Lucene è configurata per usare fino a 4 GB (`maxheap` in `src/lucene_env.py`). Con un Mac da 8 GB di RAM metti 4 GB in Docker e cambia `maxheap` in `"2g"`.
+3. **Git**: nel Terminale digita `git --version`. Se macOS propone di installare gli *Strumenti da riga di comando*, accetta.
+4. **VS Code**: installa l'estensione **Dev Containers** (Microsoft). Per avere il comando `code` nel Terminale: in VS Code `Cmd+Shift+P` → *Shell Command: Install 'code' command in PATH*.
+5. Nel **Terminale**:
+   ```bash
+   mkdir -p ~/progetti && cd ~/progetti
+   git clone https://github.com/ant-ciuffreda/homework-5-Lucene.git
+   cd homework-5-Lucene
+   code .
+   ```
+   Evita *Scrivania* e *Documenti* se sono sincronizzati con iCloud: la sincronizzazione dei file dell'indice rallenta tutto.
+6. `Cmd+Shift+P` → **Dev Containers: Reopen in Container**. Al primo avvio scarica l'immagine.
+7. Alla fine deve comparire `Smoke test OK`. Per rilanciarlo: `python -m src.smoke_test`
+
+Se `git push` chiede la password: GitHub non accetta quella dell'account. Serve un *Personal access token* (GitHub → Settings → Developer settings), che il Portachiavi di macOS ricorda dopo il primo uso.
+
+### Linux
+
+`git clone https://github.com/ant-ciuffreda/homework-5-Lucene.git` → apri la cartella in VS Code → `F1` → **Dev Containers: Reopen in Container** → `Smoke test OK`.
+
+### Problemi già incontrati
+
+| Sintomo | Causa | Soluzione |
+|---|---|---|
+| Bloccato su "Connecting Dev Container", nel log `wsl -d docker-desktop` e `No space left on device` | Progetto aperto da Windows: VS Code usa la distribuzione interna di Docker, che è piccolissima | Seguire il percorso Windows qui sopra (Ubuntu + `code .` dal terminale Ubuntu) |
+| Avviso "The host 'wsl.localhost' was not found in the list of allowed hosts" | Cartella aperta da Windows come percorso di rete | **Cancel** → installare l'estensione WSL → riaprire con `code .` dal terminale Ubuntu |
+| `docker version` dentro Ubuntu non mostra *Server* | Integrazione WSL non attiva | Docker Desktop → Settings → WSL integration → Ubuntu |
+| (Mac) Il container si chiude o Python viene terminato durante l'indicizzazione | Poca memoria assegnata a Docker | Settings → Resources → Memory ≥ 6 GB, oppure `maxheap="2g"` |
+
+**Piano B senza installare niente:** sulla pagina GitHub del repo, **Code → Codespaces → Create codespace on main**. Usa lo stesso `.devcontainer` nel cloud (quota gratuita personale).
 
 Tutti i comandi si lanciano **dalla radice del repo, dentro il container**, con `python -m ...`.
 

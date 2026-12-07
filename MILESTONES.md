@@ -25,7 +25,7 @@ Carico di lavoro: ognuno ha una fase pesante. **B** lun–mer (cammino critico),
 - **B**
   - [x] Creare il repository GitHub dallo zip e fare il push
   - [x] Verificare il Dev Container (Windows + WSL Ubuntu: `Smoke test OK`) e documentare il setup nel README
-  - [ ] Invitare Matteo ed Elena come collaboratori
+  - [x] Invitare Matteo ed Elena come collaboratori
   - [ ] Aiutare A e C se lo smoke test fallisce
   - [x] (anticipo di M1) `indexer.py` + `tests/test_indexer.py` su colonne di prova scritte in memoria
 - **C**
@@ -43,8 +43,8 @@ Carico di lavoro: ognuno ha una fase pesante. **B** lun–mer (cammino critico),
   - [ ] `loader.py` funzionante su `tables_10k.jsonl`, sul `.tar.gz` completo (streaming) e su `data/test/` (le tabelle di test usano **lo stesso formato JSON Lines** di Mentor)
   - [ ] Prime statistiche: numero di tabelle, medie di righe/colonne/nulli
 - **B**
-  - [ ] `indexer.py` collegato a `loader.py`: indice di `tables_10k.jsonl`, poi di `tables_100k.jsonl`
-  - [ ] Annotare tempi di indicizzazione e dimensione dell'indice per ogni dimensione
+  - [x] `indexer.py` collegato a `loader.py`: indice di `tables_10k.jsonl`, poi di `tables_100k.jsonl` _(con la bozza del loader: da rifare quando A lo conferma)_
+  - [x] Annotare tempi di indicizzazione e dimensione dell'indice per ogni dimensione (`results/index_metrics.csv`, provvisorie)
 - **C**
   - [ ] Tabelle in `data/test/tables_test.jsonl` (stesso formato di Mentor, una tabella per riga) + `expected.json` (top-k calcolate **a mano**)
   - [ ] `bruteforce.py` + `test_correctness.py`: brute force == atteso
@@ -56,8 +56,8 @@ Carico di lavoro: ognuno ha una fase pesante. **B** lun–mer (cammino critico),
 **Fatto quando:** `python -m pytest` è tutto verde: MergeList == atteso == brute force.
 
 - **B**
-  - [ ] `mergelist.py` (conteggio sugli id interni, campi memorizzati letti solo per i top-k)
-  - [ ] Esclusione della tabella query e ordinamento deterministico in caso di pareggi
+  - [x] `mergelist.py` (conteggio sugli id interni, campi memorizzati letti solo per i top-k) _(anticipato lun 7)_
+  - [x] Esclusione della tabella query e ordinamento deterministico in caso di pareggi _(anticipato lun 7; manca il confronto con `expected.json` di C)_
 - **A**
   - [ ] Notebook completo con tutte le statistiche della slide 4 (distribuzioni di righe, colonne, valori distinti, nulli)
   - [ ] Statistica extra: distribuzione della lunghezza delle posting list (frequenza dei valori, scala logaritmica)
@@ -76,7 +76,7 @@ Carico di lavoro: ognuno ha una fase pesante. **B** lun–mer (cammino critico),
   - [ ] **Scalabilità** (grafico per la relazione): tempo di MergeList a 10k, 100k e ~550k tabelle, con gli stessi tipi di query
   - [ ] Per ogni esperimento: obiettivo, metrica, risultato in una riga (servono per le slide)
 - **B**
-  - [ ] Metriche dell'indice (tempo, dimensione) sul dataset completo → con quelle di 10k e 100k formano il grafico di **scalabilità** dell'indicizzazione
+  - [x] Metriche dell'indice (tempo, dimensione) sul dataset completo → con quelle di 10k e 100k formano il grafico di **scalabilità** dell'indicizzazione _(anticipato lun 7, provvisorio: 550.271 tabelle, 10,3 min, 285 MB)_
   - [ ] Supporto a C sulle prestazioni (profiling se MergeList è troppo lento)
   - [ ] Elenco scritto delle sfide tecniche incontrate, con la soluzione adottata
 - **A**

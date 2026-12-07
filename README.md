@@ -84,15 +84,29 @@ Il piano giorno per giorno è in **[MILESTONES.md](MILESTONES.md)**.
 
 | Ordine in presentazione | Ruolo | Persona |
 |---|---|---|
-| 1 | A – Dati (introduzione + dataset) | _Matteo o Elena_ |
+| 1 | A – Dati (introduzione + dataset) | Matteo |
 | 2 | B – Lucene (algoritmo + sfide tecniche) | Antonio |
-| 3 | C – Valutazione (esperimenti + demo) | _Matteo o Elena_ |
+| 3 | C – Valutazione (esperimenti + demo) | Elena |
 
 ## Regole del gruppo
 
 - Un branch per persona, merge su `main` tramite Pull Request.
 - I **contratti** in `loader.py`, `mergelist.py`, `bruteforce.py` non si cambiano senza avvisare tutti.
 - Ogni script che usa Lucene chiama `lucene_env.init()` prima degli import `org.apache.lucene...`.
+
+## Contratto di MergeList (confermato da B e C, 7/12)
+
+- `merge_list(reader, query_values, k, exclude_table=None) -> list[Result]`, in `src/mergelist.py`
+- ordinamento `sort_key` = overlap decrescente, poi `col_id` crescente **confrontato come stringa** (`"t#10" < "t#2"`);
+  `brute_force` usa la stessa chiave
+- le colonne con overlap 0 non vengono mai restituite
+- `query_values` va passato già normalizzato con `loader.normalize_value`
+- per gli esperimenti: `merge_list_with_stats(...)` restituisce anche le misure del costo; `open_index(dir)` apre il reader una volta sola
+
+```bash
+python -m src.indexer --input data/raw/tables_10k.jsonl          # indice in indexes/tables_10k + riga in results/index_metrics.csv
+python -m src.mergelist --index-dir indexes/tables_10k rome milan turin
+```
 
 ## Dataset
 
@@ -130,6 +144,7 @@ Proposte basate sul campione reale:
 - Normalizzazione: minuscole + strip + Unicode NFKC → _..._
 - Valori nulli: `""`, `—`, `-`, `null`, `none`, `nan`, `n/a` → _..._
 - Valori numerici: scartati, come nel paper JOSIE (join privi di significato) → _..._
+  (effetto misurato con la bozza del loader: il 13,6% delle colonne resta senza valori e non viene indicizzato)
 - Intestazioni: le celle `isHeader=true` (anche fuori dalla riga 0) sono escluse dai valori;
   nome colonna = prima cella header dall'alto → _..._
 - Identificativo tabella: `_id["$oid"]` → _..._

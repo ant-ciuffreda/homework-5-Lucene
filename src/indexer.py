@@ -16,6 +16,12 @@ memorizzarli raddoppierebbe la dimensione dell'indice senza utilità.
 Uso da riga di comando (dentro il container, dalla radice del repo):
     python -m src.indexer                 # indice di prova in indexes/sample
     python -m src.indexer --simpletext    # stesso indice in formato testuale leggibile
+    python -m src.indexer --input data/raw/tables_10k.jsonl      # indice in indexes/tables_10k
+    python -m src.indexer --input data/raw/tables.tar.gz         # dataset completo, in streaming
+
+Con --input le metriche vengono aggiunte a results/index_metrics.csv (grafico di scalabilità).
+Attenzione: seconds_add comprende anche la lettura del JSON e la normalizzazione del loader,
+perché le colonne arrivano da un iteratore consumato durante l'indicizzazione.
 """
 import argparse
 import os
@@ -152,19 +158,57 @@ SAMPLE_COLUMNS = [
 ]
 
 
+METRICS_CSV = "results/index_metrics.csv"
+
+
+def save_metrics(stats: dict, input_path: str, limit, path: str = METRICS_CSV) -> None:
+    """Aggiunge una riga al CSV delle metriche dell'indice (grafico di scalabilità)."""
+    import csv
+    import datetime
+    row = {"timestamp": datetime.datetime.now().isoformat(timespec="seconds"),
+           "input": input_path, "limit": limit if limit is not None else ""}
+    row.update(stats)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    new_file = not os.path.exists(path)
+    with open(path, "a", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=list(row))
+        if new_file:
+            writer.writeheader()
+        writer.writerow(row)
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Costruisce l'indice di prova e ne mostra le statistiche.")
-    parser.add_argument("--index-dir", default="indexes/sample")
+    parser = argparse.ArgumentParser(description="Costruisce un indice e ne mostra le statistiche.")
+    parser.add_argument("--input", default=None,
+                        help="file del dataset (.jsonl o .tar.gz); senza: colonne di prova")
+    parser.add_argument("--limit", type=int, default=None, help="indicizza solo le prime N tabelle")
+    parser.add_argument("--index-dir", default=None,
+                        help="default: indexes/sample oppure indexes/<nome del file di input>")
     parser.add_argument("--simpletext", action="store_true", help="indice in formato testuale leggibile")
     args = parser.parse_args()
 
-    stats = build_index(SAMPLE_COLUMNS, args.index_dir, simpletext=args.simpletext)
+    if args.input is None:
+        columns, index_dir = SAMPLE_COLUMNS, args.index_dir or "indexes/sample"
+    else:
+        from src.loader import iter_columns
+        columns = iter_columns(args.input, args.limit)
+        name = os.path.basename(args.input).split(".")[0]
+        if args.limit is not None:
+            name += f"_{args.limit}"
+        index_dir = args.index_dir or f"indexes/{name}"
+
+    stats = build_index(columns, index_dir, simpletext=args.simpletext)
     for key, value in stats.items():
         print(f"{key:>16}: {value}")
-    for value in ["roma", "torino", "bergamo", "parigi"]:
-        print(f"posting list di {value!r}: {posting_list(args.index_dir, value)}")
+
+    if args.input is None:
+        for value in ["roma", "torino", "bergamo", "parigi"]:
+            print(f"posting list di {value!r}: {posting_list(index_dir, value)}")
+    elif not args.simpletext:
+        save_metrics(stats, args.input, args.limit)
+        print(f"\nMetriche aggiunte a {METRICS_CSV}")
     if args.simpletext:
-        print(f"\nApri i file .pst in {args.index_dir}/ per vedere le posting list in chiaro.")
+        print(f"\nApri i file .pst in {index_dir}/ per vedere le posting list in chiaro.")
 
 
 if __name__ == "__main__":

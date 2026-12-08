@@ -14,3 +14,5 @@
 | 10 | Unicode (NFKC) | "Ｒｏｍａ" diventa "roma"; gli accenti restano ("città" ≠ "citta") |
 | 11 | k maggiore dei risultati disponibili | restituisce solo le colonne con overlap > 0 |
 | 12 | Query vuota dopo la pulizia | risultato vuoto, nessun errore |
+| 13 | Celle mancanti (celle unite) | una colonna con meno celle delle altre si legge senza errori e senza spostare i valori in un'altra colonna |
+| 14 | Stesso valore in due colonne della stessa tabella | sono due colonne distinte: compaiono entrambe nei risultati, ognuna con il suo overlap |

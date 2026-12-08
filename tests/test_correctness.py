@@ -1,4 +1,4 @@
-"""[Persona C - Valutazione] Test di correttezza di MergeList sul dataset di prova.
+"""Compito C: test di correttezza di MergeList sul dataset di prova.
 
 A cosa serve
 ------------

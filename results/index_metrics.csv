@@ -1,0 +1,12 @@
+timestamp,input,limit,index_dir,n_docs,n_skipped_empty,n_skipped_long,n_postings,seconds_add,seconds_total,size_bytes
+2026-12-08T18:20:11,data/raw/tables_10k.jsonl,,indexes/tables_10k,35338,6077,0,495369,6.177,6.822,9995723
+2026-12-08T18:21:46,data/raw/tables_100k.jsonl,,indexes/tables_100k,377772,83228,0,4159166,54.092,57.461,62271900
+2026-12-08T18:28:29,data/raw/tables.tar.gz,,indexes/tables,2122422,346965,0,21490734,289.792,303.589,281972864
+2026-12-08T18:35:20,data/raw/tables_10k.jsonl,,indexes/tables_10k,35338,6077,0,495369,6.113,6.773,9995723
+2026-12-08T18:35:27,data/raw/tables_10k.jsonl,,indexes/tables_10k,35338,6077,0,495369,5.735,6.361,9995723
+2026-12-08T18:35:34,data/raw/tables_10k.jsonl,,indexes/tables_10k,35338,6077,0,495369,5.688,6.313,9995723
+2026-12-08T18:36:28,data/raw/tables_100k.jsonl,,indexes/tables_100k,377772,83228,0,4159166,50.243,53.421,62271900
+2026-12-08T18:37:21,data/raw/tables_100k.jsonl,,indexes/tables_100k,377772,83228,0,4159166,48.502,51.609,62271900
+2026-12-08T18:38:13,data/raw/tables_100k.jsonl,,indexes/tables_100k,377772,83228,0,4159166,48.333,51.521,62271900
+2026-12-08T18:43:22,data/raw/tables.tar.gz,,indexes/tables,2122422,346965,0,21490734,296.901,308.443,281983253
+2026-12-08T18:48:16,data/raw/tables.tar.gz,,indexes/tables,2122422,346965,0,21490734,281.893,293.184,281971788

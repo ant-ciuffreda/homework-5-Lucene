@@ -137,15 +137,40 @@ tar xzOf tables.tar.gz | head -n 100000 > tables_100k.jsonl
 **Attenzione:** i campioni sono le *prime* N tabelle del file, non un campione casuale.
 Nessuna statistica da presentare va calcolata sui campioni.
 
-## Decisioni (da confermare in riunione)
+## Decisioni (aggiornate l'8/12: descrivono il codice su `main`)
 
-Proposte basate sul campione reale:
+Ogni decisione indica il file che la applica. Per cambiarne una: proposta nel gruppo, poi modifica del file **e** di questa sezione.
 
-- Normalizzazione: minuscole + strip + Unicode NFKC → _..._
-- Valori nulli: `""`, `—`, `-`, `null`, `none`, `nan`, `n/a` → _..._
-- Valori numerici: scartati, come nel paper JOSIE (join privi di significato) → _..._
-  (effetto misurato con la bozza del loader: il 13,6% delle colonne resta senza valori e non viene indicizzato)
-- Intestazioni: le celle `isHeader=true` (anche fuori dalla riga 0) sono escluse dai valori;
-  nome colonna = prima cella header dall'alto → _..._
-- Identificativo tabella: `_id["$oid"]` → _..._
-- k usati negli esperimenti: 1, 5, 10, 20 → _..._
+### Lettura e pulizia dei valori — A, `src/loader.py`
+- **Identificativo della tabella:** `_id["$oid"]`; colonna = `"<table_id>#<indice della colonna>"`.
+- **Testo della cella:** `cleanedText` (mai `innerHTML`: valori uguali avrebbero HTML diverso).
+- **Intestazioni:** le celle con `isHeader = true` o `type = "HEADER"` sono escluse dai valori, in qualunque riga;
+  nome della colonna = prima cella di intestazione dall'alto (vuoto se non c'è).
+- **Normalizzazione**, in quest'ordine: Unicode NFKC → minuscole → rimozione delle dimensioni delle icone di Wikipedia
+  (`23x15px`, `20px`: "23x15px France" e "France" diventano lo stesso valore) → spazi interni compattati → strip.
+- **Valori scartati:**
+  - senza nemmeno una lettera o una cifra (`●`, `?`, trattini);
+  - nulli: `""`, `—`, `–`, `-`, `--`, `null`, `none`, `nan`, `n/a`, `unknown`, `tbd`, `tba`;
+  - numerici, come nel paper JOSIE: interi e decimali con segno, separatori delle migliaia, `%` finale.
+    Restano valori testuali date (`12/05/1990`), punteggi (`3-1`), valute (`$5`), unità (`5 km`).
+- **Valori ripetuti** nella stessa colonna: conta il valore distinto (ogni colonna è un insieme).
+- **Effetto misurato sul dataset completo:** 14,1% delle colonne (346.965 su 2.469.387) resta senza valori e non viene indicizzato.
+
+### Indice — B, `src/indexer.py`
+- 1 documento Lucene = 1 colonna; ogni valore distinto è un termine del campo `val` (`StringField`: match esatto, nessun analyzer).
+- Colonne vuote scartate; valori oltre 32.766 byte scartati (limite di Lucene; sul dataset reale: 0).
+- `forceMerge(1)` alla fine: un solo segmento, tempi di MergeList più stabili.
+
+### MergeList — B e C, `src/mergelist.py` e `src/bruteforce.py`
+- Contratto e ordinamento: vedi la sezione "Contratto di MergeList" qui sopra
+  (overlap decrescente, poi `col_id` crescente confrontato come stringa; overlap 0 mai restituito; la query va passata già normalizzata).
+- Negli esperimenti la tabella della query viene esclusa dai risultati (`exclude_table`), altrimenti vincerebbe sempre se stessa.
+
+### Verifica e misure — C e B
+- **Correttezza:** 11 tabelle costruite a mano (`data/test/`, 17 colonne, 17 casi in `casi.md`), 13 query con risultato
+  calcolato a mano (`expected.json`) e 136 combinazioni confrontate con il brute force (`tests/test_correctness.py`).
+- **Campioni:** `tables_10k` e `tables_100k` sono le *prime* N tabelle, non un campione casuale: servono per sviluppo
+  e scalabilità, **nessuna statistica da presentare si calcola sui campioni** (il 10k non è rappresentativo).
+- **Tempi:** mediana di più ripetizioni nella stessa sessione (tra sessioni diverse i tempi variano fino a 2×);
+  metriche di indicizzazione in `results/index_metrics.csv`.
+- **k negli esperimenti:** li sceglie C in `experiments/` (proposta iniziale: 1, 5, 10, 20).

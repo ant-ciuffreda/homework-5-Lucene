@@ -43,6 +43,12 @@ TABLE_2 = {"_id": {"$oid": "t2"}, "maxDimensions": {"row": 1, "column": 0},
     ("1990", None), ("-3", None), ("1,234", None), ("1.234.567", None),
     ("3.14", None), ("12,5%", None), ("１２", None),   # cifre a larghezza piena
     ("3-1", "3-1"), ("12/05/1990", "12/05/1990"), ("$5", "$5"), ("5 km", "5 km"),
+    # trovati da A sui valori più frequenti del campione 10k (notebooks/top_values.py)
+    ("23x15px France", "france"), ("23x16px Switzerland", "switzerland"),
+    ("20px Rome", "rome"), ("23x15px", None),        # icona senza testo
+    ("●", None), ("● ●", None), ("?", None),         # nessuna lettera né cifra
+    ("Unknown", None), ("TBD", None), ("tba", None),
+    ("AT&T", "at&t"), ("C++", "c++"), ("QF", "qf"), ("1r", "1r"),
 ])
 def test_normalize_value(raw, expected):
     assert normalize_value(raw) == expected

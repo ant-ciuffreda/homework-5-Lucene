@@ -51,7 +51,8 @@ from typing import IO, Iterator, Optional
 
 # --- Decisioni (sezione "Decisioni" del README; da confermare in riunione) -----------------
 # Valori considerati nulli DOPO la normalizzazione (minuscole + strip + NFKC).
-NULL_VALUES = frozenset({"", "\u2014", "\u2013", "-", "--", "null", "none", "nan", "n/a"})
+NULL_VALUES = frozenset({"", "\u2014", "\u2013", "-", "--", "null", "none", "nan", "n/a",
+                         "unknown", "tbd", "tba"})
 # Valori numerici scartati, come in JOSIE: interi e decimali con segno opzionale,
 # separatori delle migliaia ("1,234" / "1.234" / "1 234"), percentuale finale.
 # NON sono considerati numerici: date ("12/05/1990"), punteggi ("3-1"), valute ("$5"),
@@ -59,6 +60,9 @@ NULL_VALUES = frozenset({"", "\u2014", "\u2013", "-", "--", "null", "none", "nan
 DROP_NUMERIC = True
 _NUMERIC_RE = re.compile(r"^[+\-\u2212]?(\d+|\d{1,3}([,. ]\d{3})+)([.,]\d+)?%?$")
 _SPACES_RE = re.compile(r"\s+")
+# Dimensioni delle icone di Wikipedia rimaste nel testo (bandiere): "23x15px France", "20px".
+# Senza toglierle "23x15px switzerland" e "switzerland" sarebbero valori diversi (join persi).
+_ICON_RE = re.compile(r"\b\d+(?:x\d+)?px\b")
 
 
 @dataclass(frozen=True)
@@ -81,15 +85,21 @@ def is_numeric(value: str) -> bool:
 def normalize_value(raw) -> Optional[str]:
     """Restituisce il valore normalizzato, oppure None se va scartato.
 
-    Passi: NFKC -> spazi interni compattati in uno solo -> strip -> minuscole.
-    Scartati: None, valori nulli (NULL_VALUES), valori numerici (se DROP_NUMERIC).
+    Passi: NFKC -> minuscole -> via le dimensioni delle icone ("23x15px") -> spazi interni
+    compattati in uno solo -> strip.
+    Scartati: None, valori senza lettere né cifre, valori nulli (NULL_VALUES),
+    valori numerici (se DROP_NUMERIC).
     L'ordine conta: NFKC prima di tutto, così "\u00a0" (spazio non separabile) e le cifre
     a larghezza piena diventano caratteri normali prima dei controlli.
     """
     if raw is None:
         return None
     value = unicodedata.normalize("NFKC", str(raw))
-    value = _SPACES_RE.sub(" ", value).strip().lower()
+    value = _ICON_RE.sub(" ", value.lower())
+    value = _SPACES_RE.sub(" ", value).strip()
+    # Senza nemmeno una lettera o una cifra il valore non porta informazione ("●", "?", "—").
+    if not any(ch.isalnum() for ch in value):
+        return None
     if value in NULL_VALUES:
         return None
     if DROP_NUMERIC and is_numeric(value):

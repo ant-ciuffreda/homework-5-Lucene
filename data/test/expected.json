@@ -1,0 +1,486 @@
+{
+ "_nota": "Risultati attesi calcolati. Regole di pulizia e di classifica in data/test/casi.md. Ordinamento: overlap decrescente, a parità col_id crescente confrontato come testo (t1#0 < t10#0 < t11#0 < t2#0). Le colonne con overlap 0 non compaiono mai. 'colonne' = valori puliti di ogni colonna di tables_test.jsonl (ordine alfabetico); 'queries' = classifiche attese.",
+  "colonne": {
+    "t1#0": [
+      "milano",
+      "napoli",
+      "roma",
+      "torino"
+    ],
+    "t1#1": [],
+    "t1#2": [
+      "campania",
+      "lazio",
+      "lombardia",
+      "piemonte"
+    ],
+    "t2#0": [
+      "bari",
+      "inter",
+      "lazio"
+    ],
+    "t2#1": [
+      "bari",
+      "milano",
+      "roma"
+    ],
+    "t3#0": [
+      "fco",
+      "mxp",
+      "nap"
+    ],
+    "t3#1": [
+      "milano",
+      "napoli",
+      "roma"
+    ],
+    "t4#0": [
+      "milano",
+      "roma",
+      "torino"
+    ],
+    "t5#0": [
+      "torino"
+    ],
+    "t6#0": [
+      "berlino",
+      "londra",
+      "parigi"
+    ],
+    "t7#0": [
+      "milano",
+      "nàpoli"
+    ],
+    "t8#0": [
+      "napoli",
+      "roma",
+      "torino"
+    ],
+    "t8#1": [
+      "milano",
+      "roma",
+      "torino"
+    ],
+    "t9#0": [
+      "lazio",
+      "lombardia",
+      "sicilia"
+    ],
+    "t9#1": [],
+    "t10#0": [
+      "milano",
+      "roma"
+    ],
+    "t11#0": [
+      "milano",
+      "roma"
+    ]
+  },
+  "queries": [
+    {
+      "id": "q01",
+      "descrizione": "Caso base: query Città di t1 con esclusione. k = 10 ma solo 9 colonne hanno valori in comune, quindi escono tutte e 9. A parità di overlap t10#0 e t11#0 vengono prima di t2#1.",
+      "casi": [
+        "1",
+        "2",
+        "3",
+        "6",
+        "7",
+        "10",
+        "11",
+        "15"
+      ],
+      "query_col_id": "t1#0",
+      "k": 10,
+      "exclude_query_table": true,
+      "expected": [
+        {
+          "col_id": "t3#1",
+          "overlap": 3
+        },
+        {
+          "col_id": "t4#0",
+          "overlap": 3
+        },
+        {
+          "col_id": "t8#0",
+          "overlap": 3
+        },
+        {
+          "col_id": "t8#1",
+          "overlap": 3
+        },
+        {
+          "col_id": "t10#0",
+          "overlap": 2
+        },
+        {
+          "col_id": "t11#0",
+          "overlap": 2
+        },
+        {
+          "col_id": "t2#1",
+          "overlap": 2
+        },
+        {
+          "col_id": "t5#0",
+          "overlap": 1
+        },
+        {
+          "col_id": "t7#0",
+          "overlap": 1
+        }
+      ]
+    },
+    {
+      "id": "q02",
+      "descrizione": "Stessa query di q01 con k = 3: t8#0 e t8#1 hanno lo stesso overlap, ma entra solo t8#0 perché viene prima in ordine alfabetico.",
+      "casi": [
+        "6"
+      ],
+      "query_col_id": "t1#0",
+      "k": 3,
+      "exclude_query_table": true,
+      "expected": [
+        {
+          "col_id": "t3#1",
+          "overlap": 3
+        },
+        {
+          "col_id": "t4#0",
+          "overlap": 3
+        },
+        {
+          "col_id": "t8#0",
+          "overlap": 3
+        }
+      ]
+    },
+    {
+      "id": "q03",
+      "descrizione": "Stessa query di q01 senza esclusione: in cima compare la colonna della query stessa (t1#0) con tutti i 4 valori in comune.",
+      "casi": [
+        "7"
+      ],
+      "query_col_id": "t1#0",
+      "k": 10,
+      "exclude_query_table": false,
+      "expected": [
+        {
+          "col_id": "t1#0",
+          "overlap": 4
+        },
+        {
+          "col_id": "t3#1",
+          "overlap": 3
+        },
+        {
+          "col_id": "t4#0",
+          "overlap": 3
+        },
+        {
+          "col_id": "t8#0",
+          "overlap": 3
+        },
+        {
+          "col_id": "t8#1",
+          "overlap": 3
+        },
+        {
+          "col_id": "t10#0",
+          "overlap": 2
+        },
+        {
+          "col_id": "t11#0",
+          "overlap": 2
+        },
+        {
+          "col_id": "t2#1",
+          "overlap": 2
+        },
+        {
+          "col_id": "t5#0",
+          "overlap": 1
+        },
+        {
+          "col_id": "t7#0",
+          "overlap": 1
+        }
+      ]
+    },
+    {
+      "id": "q04",
+      "descrizione": "Query sulle capitali estere: nessuna colonna ha valori in comune, quindi il risultato è vuoto.",
+      "casi": [
+        "5"
+      ],
+      "query_col_id": "t6#0",
+      "k": 5,
+      "exclude_query_table": true,
+      "expected": []
+    },
+    {
+      "id": "q05",
+      "descrizione": "Query sulla colonna Anno di t1, che dopo la pulizia non ha valori (solo numeri e nulli): il risultato è vuoto e non deve dare errori.",
+      "casi": [
+        "4",
+        "9",
+        "12"
+      ],
+      "query_col_id": "t1#1",
+      "k": 5,
+      "exclude_query_table": true,
+      "expected": []
+    },
+    {
+      "id": "q06",
+      "descrizione": "Query Città di t2 con esclusione: spariscono t2#1 e anche t2#0 (contiene bari). Sei colonne hanno overlap 2, con k = 5 resta fuori t8#1.",
+      "casi": [
+        "6",
+        "7",
+        "14"
+      ],
+      "query_col_id": "t2#1",
+      "k": 5,
+      "exclude_query_table": true,
+      "expected": [
+        {
+          "col_id": "t1#0",
+          "overlap": 2
+        },
+        {
+          "col_id": "t10#0",
+          "overlap": 2
+        },
+        {
+          "col_id": "t11#0",
+          "overlap": 2
+        },
+        {
+          "col_id": "t3#1",
+          "overlap": 2
+        },
+        {
+          "col_id": "t4#0",
+          "overlap": 2
+        }
+      ]
+    },
+    {
+      "id": "q07",
+      "descrizione": "Stessa query di q06 senza esclusione e con k = 10: in cima compare t2#1 e compare anche t2#0 con overlap 1 (bari).",
+      "casi": [
+        "7",
+        "14"
+      ],
+      "query_col_id": "t2#1",
+      "k": 10,
+      "exclude_query_table": false,
+      "expected": [
+        {
+          "col_id": "t2#1",
+          "overlap": 3
+        },
+        {
+          "col_id": "t1#0",
+          "overlap": 2
+        },
+        {
+          "col_id": "t10#0",
+          "overlap": 2
+        },
+        {
+          "col_id": "t11#0",
+          "overlap": 2
+        },
+        {
+          "col_id": "t3#1",
+          "overlap": 2
+        },
+        {
+          "col_id": "t4#0",
+          "overlap": 2
+        },
+        {
+          "col_id": "t8#1",
+          "overlap": 2
+        },
+        {
+          "col_id": "t2#0",
+          "overlap": 1
+        },
+        {
+          "col_id": "t7#0",
+          "overlap": 1
+        },
+        {
+          "col_id": "t8#0",
+          "overlap": 1
+        }
+      ]
+    },
+    {
+      "id": "q08",
+      "descrizione": "Query sulle regioni di t1 (con una cella mancante e Lazio ripetuto): trova la colonna Regione di t9 e la colonna Squadra di t2 (lazio).",
+      "casi": [
+        "2",
+        "13"
+      ],
+      "query_col_id": "t1#2",
+      "k": 5,
+      "exclude_query_table": true,
+      "expected": [
+        {
+          "col_id": "t9#0",
+          "overlap": 2
+        },
+        {
+          "col_id": "t2#0",
+          "overlap": 1
+        }
+      ]
+    },
+    {
+      "id": "q09",
+      "descrizione": "Stessa query di q01 con k = 1: quattro colonne hanno overlap 3, esce solo t3#1 perché viene prima in ordine alfabetico.",
+      "casi": [
+        "6"
+      ],
+      "query_col_id": "t1#0",
+      "k": 1,
+      "exclude_query_table": true,
+      "expected": [
+        {
+          "col_id": "t3#1",
+          "overlap": 3
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "descrizione": "Query sulla colonna con le icone-bandiera (23x15px Roma, 23x16px Milano) e i simboli: dopo la pulizia vale {roma, milano} e trova le colonne di città.",
+      "casi": [
+        "15",
+        "16"
+      ],
+      "query_col_id": "t11#0",
+      "k": 5,
+      "exclude_query_table": true,
+      "expected": [
+        {
+          "col_id": "t1#0",
+          "overlap": 2
+        },
+        {
+          "col_id": "t10#0",
+          "overlap": 2
+        },
+        {
+          "col_id": "t2#1",
+          "overlap": 2
+        },
+        {
+          "col_id": "t3#1",
+          "overlap": 2
+        },
+        {
+          "col_id": "t4#0",
+          "overlap": 2
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "descrizione": "Query con Nàpoli accentato: nàpoli non coincide con napoli, quindi conta solo milano e tutte le colonne trovate hanno overlap 1.",
+      "casi": [
+        "10"
+      ],
+      "query_col_id": "t7#0",
+      "k": 5,
+      "exclude_query_table": true,
+      "expected": [
+        {
+          "col_id": "t1#0",
+          "overlap": 1
+        },
+        {
+          "col_id": "t10#0",
+          "overlap": 1
+        },
+        {
+          "col_id": "t11#0",
+          "overlap": 1
+        },
+        {
+          "col_id": "t2#1",
+          "overlap": 1
+        },
+        {
+          "col_id": "t3#1",
+          "overlap": 1
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "descrizione": "Query Partenza di t8 con esclusione: la colonna Arrivo della stessa tabella (t8#1) ha valori in comune ma deve sparire.",
+      "casi": [
+        "7",
+        "14"
+      ],
+      "query_col_id": "t8#0",
+      "k": 5,
+      "exclude_query_table": true,
+      "expected": [
+        {
+          "col_id": "t1#0",
+          "overlap": 3
+        },
+        {
+          "col_id": "t3#1",
+          "overlap": 2
+        },
+        {
+          "col_id": "t4#0",
+          "overlap": 2
+        },
+        {
+          "col_id": "t10#0",
+          "overlap": 1
+        },
+        {
+          "col_id": "t11#0",
+          "overlap": 1
+        }
+      ]
+    },
+    {
+      "id": "q13",
+      "descrizione": "Query con un solo valore (torino): tutte le colonne trovate hanno overlap 1, l'ordine è deciso solo dalla regola dei pareggi.",
+      "casi": [
+        "6"
+      ],
+      "query_col_id": "t5#0",
+      "k": 10,
+      "exclude_query_table": true,
+      "expected": [
+        {
+          "col_id": "t1#0",
+          "overlap": 1
+        },
+        {
+          "col_id": "t4#0",
+          "overlap": 1
+        },
+        {
+          "col_id": "t8#0",
+          "overlap": 1
+        },
+        {
+          "col_id": "t8#1",
+          "overlap": 1
+        }
+      ]
+    }
+  ]
+}

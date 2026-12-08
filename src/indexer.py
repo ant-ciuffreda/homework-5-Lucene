@@ -171,7 +171,7 @@ def save_metrics(stats: dict, input_path: str, limit, path: str = METRICS_CSV) -
     os.makedirs(os.path.dirname(path), exist_ok=True)
     new_file = not os.path.exists(path)
     with open(path, "a", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=list(row))
+        writer = csv.DictWriter(f, fieldnames=list(row), lineterminator="\n")
         if new_file:
             writer.writeheader()
         writer.writerow(row)

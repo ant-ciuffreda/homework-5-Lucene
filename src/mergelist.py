@@ -91,7 +91,8 @@ def merge_list_with_stats(reader, query_values: Iterable[str], k: int,
     n_postings_read  elementi letti in totale = somma delle lunghezze delle liste lette
     n_candidates     colonne distinte incontrate (dimensione finale di set2count)
     n_excluded       candidati scartati perché appartengono alla tabella query
-    n_stored_read    documenti di cui sono stati letti i campi memorizzati
+    n_stored_read    documenti di cui sono stati letti i campi memorizzati (al più k con i doc values)
+    n_tie_candidates candidati con overlap >= soglia, ordinati per pareggio (letture di ordinali)
     seconds_lists    tempo di lettura delle posting list (il costo della slide 24)
     seconds_total    tempo totale della query
     """
@@ -131,7 +132,7 @@ def merge_list_with_stats(reader, query_values: Iterable[str], k: int,
                 n_excluded += 1
 
     # 4. top-k con lettura dei campi memorizzati solo per i candidati necessari
-    results, n_stored_read = _top_k(reader, set2count, k)
+    results, n_stored_read, n_tie_candidates = _top_k(reader, set2count, k)
 
     stats = {
         "n_query_values": len(query),
@@ -141,6 +142,7 @@ def merge_list_with_stats(reader, query_values: Iterable[str], k: int,
         "n_candidates": n_candidates,
         "n_excluded": n_excluded,
         "n_stored_read": n_stored_read,
+        "n_tie_candidates": n_tie_candidates,
         "seconds_lists": t_lists - t_start,
         "seconds_total": time.perf_counter() - t_start,
     }
@@ -164,30 +166,47 @@ def _doc_ids(reader, field: str, value: str) -> List[int]:
     return ids
 
 
-def _top_k(reader, set2count: Dict[int, int], k: int) -> Tuple[List[Result], int]:
+def _top_k(reader, set2count: Dict[int, int], k: int) -> Tuple[List[Result], int, int]:
     """Ordina i candidati per (overlap desc, col_id asc) e restituisce i primi k.
 
-    Il col_id serve solo per i pareggi, quindi si leggono i campi memorizzati soltanto dei
-    candidati con overlap >= soglia, dove soglia = k-esimo overlap più alto. Chi ha overlap
-    minore della soglia non può entrare nella top-k, qualunque sia il suo col_id.
-    Caso peggiore: molti candidati a pari merito sulla soglia (es. tutti con overlap 1).
+    Soglia = k-esimo overlap più alto: chi sta sotto non può entrare nella top-k.
+    Per i candidati con overlap >= soglia il col_id serve solo a risolvere i pareggi, e con
+    query corte possono essere migliaia (es. 34.330 sulla query q032 degli esperimenti di C).
+    Leggere i loro campi memorizzati costa ~8 microsecondi l'uno; per questo il col_id è anche
+    un SortedDocValuesField: il suo ORDINALE ha lo stesso ordine della stringa (byte UTF-8 =
+    ordine dei code point = confronto tra str in Python) e si legge in ~1 microsecondo.
+    I campi memorizzati si leggono solo per i k risultati finali.
+    Indice costruito prima dei doc values: si torna alla lettura dei campi memorizzati.
+    Restituisce (risultati, documenti con campi memorizzati letti, candidati con overlap >= soglia).
     """
+    from org.apache.lucene.index import MultiDocValues
+
     if k <= 0 or not set2count:
-        return [], 0
+        return [], 0, 0
     threshold = heapq.nlargest(k, set2count.values())[-1]
+    # I doc values si leggono solo in avanti: doc id in ordine crescente
+    candidates = sorted(doc_id for doc_id, count in set2count.items() if count >= threshold)
     stored = reader.storedFields()
-    candidates = []
-    for doc_id, count in set2count.items():
-        if count >= threshold:
-            doc = stored.document(doc_id)
-            candidates.append(Result(
-                col_id=str(doc.get(FIELD_COL_ID)),
-                table_id=str(doc.get(FIELD_TABLE_ID)),
-                col_name=str(doc.get(FIELD_COL_NAME) or ""),
-                overlap=count,
-            ))
-    candidates.sort(key=sort_key)
-    return candidates[:k], len(candidates)
+
+    ordinals = MultiDocValues.getSortedValues(reader, FIELD_COL_ID)
+    if ordinals is None:  # indice senza doc values: vecchio metodo, legge tutti i candidati
+        results = [_result(stored, doc_id, set2count[doc_id]) for doc_id in candidates]
+        results.sort(key=sort_key)
+        return results[:k], len(results), len(candidates)
+
+    keyed = []
+    for doc_id in candidates:
+        ordinals.advanceExact(doc_id)
+        keyed.append((-set2count[doc_id], ordinals.ordValue(), doc_id))
+    keyed.sort()
+    top = [_result(stored, doc_id, -neg) for neg, _, doc_id in keyed[:k]]
+    return top, len(top), len(candidates)
+
+
+def _result(stored, doc_id: int, overlap: int) -> Result:
+    doc = stored.document(doc_id)
+    return Result(col_id=str(doc.get(FIELD_COL_ID)), table_id=str(doc.get(FIELD_TABLE_ID)),
+                  col_name=str(doc.get(FIELD_COL_NAME) or ""), overlap=overlap)
 
 
 def main():

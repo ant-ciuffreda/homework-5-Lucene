@@ -9,19 +9,19 @@ numero di valori distinti |Q|, e per ogni query e ogni k:
   - controlla che le due classifiche top-k siano identiche (correttezza sul dataset vero).
 Scrive una riga per ogni (query, k) in un file CSV in results/: da cui si fanno i grafici.
 
-Scelte (spiegate in data/test/casi.md e nella relazione)
--------------------------------------------------------
-  - Query = colonne vere del dataset, con esclusione della loro tabella
-  - Si scartano come query le colonne con meno di MIN_VALORI valori distinti
+Scelte (spiegate con le motivazioni in experiments/motivazione_scelte_esperimenti.md)
+-----------------------------------------------------------------
+  - Query = colonne vere del dataset, con esclusione della loro tabella.
+  - Si scartano come query le colonne con meno di MIN_VALORI valori distinti.
   - FASCE di |Q|: 3-5, 6-10, 11-25, 26-100, oltre 100; QUERY_PER_FASCIA query per fascia,
-    estratte a caso con un SEME fisso: chi rilancia lo script ottiene le stesse query.
+    estratte a caso con un SEME fisso.
   - STESSE QUERY SU TUTTI I DATASET: le query si scelgono una volta sola dal campione 10k e
     si salvano in results/query_esperimenti.json; i lanci su 100k e sul dataset completo
     riusano quel file. I campioni sono le prime N tabelle, quindi ogni colonna del 10k esiste
     anche negli indici più grandi: nel confronto di scalabilità cambia solo la dimensione.
   - k = 1, 5, 10, 20.
   - Ogni misura è ripetuta RIPETIZIONI volte e si tiene la MEDIANA (una misura singola può
-    essere falsata). Prima delle misure effettuo qualche query di "riscaldamento" non
+    essere falsata dal computer). Prima delle misure si effettua qualche query di "riscaldamento" non
     misurata, perché la prima chiamata a Java è sempre più lenta.
   - Il brute force non dipende da k: si misura una volta per query con il k più grande, e la
     classifica per i k più piccoli è l'inizio della stessa lista (stesso ordinamento sort_key).
@@ -36,7 +36,7 @@ Uso (dentro il container, dalla radice del repo; gli indici vanno costruiti prim
     python experiments/esperimenti.py --input data/raw/tables_100k.jsonl --index-dir indexes/tables_100k
     # 3. completo: stesse query, solo MergeList
     python experiments/esperimenti.py --input data/raw/tables.tar.gz --index-dir indexes/tables --senza-bruteforce
-Opzioni utili: --per-fascia 30  --ripetizioni 3  --seme 42  --out results/esperimenti_10k.csv
+Per riscegliere le query da capo: cancellare results/query_esperimenti.json.
 """
 import argparse
 import csv
@@ -144,9 +144,9 @@ def misura_bruteforce(colonne, valori, k, escludi, ripetizioni):
 
 def main():
     p = argparse.ArgumentParser(description="Esperimenti MergeList vs brute force (ruolo C).")
-    p.add_argument("--input", required=True, help="campione del dataset (.jsonl)")
+    p.add_argument("--input", required=True, help="dataset: tables_10k.jsonl, tables_100k.jsonl o tables.tar.gz")
     p.add_argument("--index-dir", required=True, help="indice Lucene dello STESSO campione")
-    p.add_argument("--out", default=None, help="CSV di uscita (default: results/esperimenti_<nome>.csv)")
+    p.add_argument("--out", default=None, help="CSV di uscita (default: results/esperimenti_<10k|100k|completo>.csv)")
     p.add_argument("--per-fascia", type=int, default=QUERY_PER_FASCIA)
     p.add_argument("--ripetizioni", type=int, default=RIPETIZIONI)
     p.add_argument("--seme", type=int, default=SEME)
@@ -158,8 +158,12 @@ def main():
 
     from src.mergelist import open_index
 
-    dataset = os.path.basename(args.input).split(".")[0]
-    out = args.out or f"results/esperimenti_{dataset.replace('tables_', '')}.csv"
+    # Nome del dataset nel CSV e nel file di uscita: tables_10k -> 10k, tables_100k -> 100k,
+    # tables (dataset completo, tables.tar.gz) -> completo.
+    dataset = os.path.basename(args.input).split(".")[0].replace("tables_", "")
+    if dataset == "tables":
+        dataset = "completo"
+    out = args.out or f"results/esperimenti_{dataset}.csv"
 
     colonne = []
     if not args.senza_bruteforce or not os.path.exists(args.query_file):
@@ -180,7 +184,7 @@ def main():
 
     righe = []
     with open_index(args.index_dir) as reader:
-        # Riscaldamento: le prime chiamate a Java sono più lente, non le misuro.
+        # Riscaldamento: le prime chiamate a Java sono più lente, non vengono misurate.
         for _, col in query[:N_RISCALDAMENTO]:
             misura_mergelist(reader, col.values, 10, col.table_id, 1)
 

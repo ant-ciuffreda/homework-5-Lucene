@@ -9,10 +9,14 @@ File usati (i comandi per rifare gli esperimenti sono scritti in cima a ciascuno
 | File | Cosa contiene |
 |---|---|
 | `experiments/esperimenti.py` | script degli esperimenti di tempo e di correttezza su 10k e 100k |
-| `experiments/correttezza_completo.py` | script della correttezza sul dataset completo |
+| `experiments/correttezza_completo.py` | script della correttezza con il brute force a lettura unica (usato su tutti e tre i dataset) |
+| `experiments/bruteforce_completo.py` | script del tempo del brute force sul dataset completo |
+| `experiments/grafici.py` | script dei grafici |
 | `results/query_esperimenti.json` | le 150 query usate in tutti gli esperimenti |
 | `results/esperimenti_<10k\|100k\|completo>.csv` | tempi e costi di ogni query, per ogni k |
-| `results/correttezza_<10k\|completo>.csv` | esito del confronto con il brute force sul completo (e la prova sul 10k) |
+| `results/bruteforce_completo.csv` | tempo del brute force sul completo, per ogni query |
+| `results/correttezza_<10k\|100k\|completo>.csv` | esito del confronto con il brute force a lettura unica |
+| `results/figures/esperimenti_*.png` | i grafici |
 
 ---
 
@@ -67,7 +71,8 @@ Riepilogo (il dettaglio di ogni esperimento è sotto):
 - **Metrica:** numero di top-k identiche su 600 (stesse colonne, nello stesso ordine, con lo
   stesso overlap).
 - **Dati:** 10k e 100k con il brute force di `src/bruteforce.py`, che tiene in memoria tutte le
-  colonne. Sul completo (2,1 milioni di colonne) la memoria rischia di non bastare, quindi si usa
+  colonne. Sul completo (2,1 milioni di colonne), dove insieme a Lucene la memoria rischiava di non
+  bastare, si usa
   una versione **a lettura unica** (in inglese *streaming*: `experiments/correttezza_completo.py`): legge il dataset una volta
   sola, colonna per colonna, e per ogni query tiene solo le 20 colonne migliori. Fa lo stesso
   calcolo con le stesse regole; sul 10k dà gli stessi risultati (600/600).
@@ -80,7 +85,7 @@ Riepilogo (il dettaglio di ogni esperimento è sotto):
   si calcola la mediana dei tempi delle sue 30 query.
 - **Metrica:** tempo mediano di MergeList per fascia, in millisecondi. Su 10k e 100k anche il
   tempo del brute force, per confronto.
-- **Dati:** 10k, 100k, completo (il brute force solo su 10k e 100k).
+- **Dati:** 10k, 100k, completo (sul completo il brute force è misurato a parte, vedi sezione 4).
 
 ### Esperimento 4 – Efficienza al variare di k
 - **Obiettivo:** capire quanto costa chiedere più risultati (k più grande).
@@ -177,31 +182,38 @@ del computer, non da MergeList.
 
 ### Il confronto con il brute force è a favore del brute force
 Al brute force abbiamo dato un vantaggio: lavora su colonne già caricate in memoria, mentre MergeList
-le cerca nell'indice Lucene. Nonostante questo, sul 100k MergeList è da circa 80 a circa 300 volte più
-veloce. Il vantaggio dato al brute force rende quindi il risultato più solido, non più debole.
-Il prezzo è che il brute force così com'è funziona solo se tutto il dataset sta in memoria.
+le cerca nell'indice Lucene. Nonostante questo, MergeList è più veloce da circa 12 a 41 volte sul
+10k, da circa 80 a 300 volte sul 100k e da circa 370 a 1.450 volte sul completo. Il vantaggio dato al
+brute force rende quindi il risultato più solido, non più debole. Il prezzo è che il brute force così
+com'è funziona solo se tutto il dataset sta in memoria: sul completo le colonne occupano circa 3 GB.
 
-### Sul dataset completo non c'è il tempo del brute force
-Sul completo (2,1 milioni di colonne) caricare tutto in memoria era rischioso. Per la correttezza
-abbiamo quindi usato una versione del brute force che legge il dataset una volta sola e calcola le
-classifiche di tutte le 150 query insieme: ha confermato 600/600, ma non può dare il tempo di una
-singola query. Questa versione ha impiegato in tutto 105 secondi, ma quasi tutto quel tempo serve a
-leggere, decomprimere e pulire il file del dataset: diviso per 150 query non darebbe il tempo del
-brute force, e quindi non lo usiamo come tale.
+### Il brute force sul completo è misurato in un programma a parte
+Su 10k e 100k brute force e MergeList sono misurati nello stesso programma (`esperimenti.py`). Sul
+completo questo avrebbe voluto dire tenere in memoria insieme le 2,1 milioni di colonne e Java
+(Lucene), con il rischio di esaurire la memoria. Il brute force sul completo è quindi misurato da
+solo, senza avviare Java, con `experiments/bruteforce_completo.py`: stesso `src/bruteforce.py`,
+stesse 150 query, stessa esclusione della tabella, mediana di 3 ripetizioni. Per risparmiare
+memoria ogni valore uguale è tenuto una volta sola (`sys.intern`): le stringhe sono le stesse, quindi
+il risultato non cambia. Le colonne hanno occupato 3,0 GB, con circa 1,5 GB ancora liberi. La
+differenza da dichiarare è solo che i due tempi del completo vengono da due programmi diversi, lanciati
+uno dopo l'altro lo stesso giorno sullo stesso computer.
 
-MergeList invece è stato misurato su tutti e tre i dataset. Ecco i tempi, come mediana per fascia
-di |Q| (fasce 3–5 / 6–10 / 11–25 / 26–100 / oltre 100), con k = 10:
+La correttezza sul completo è verificata invece con la versione a lettura unica (esperimento 2), che
+dà le classifiche ma non il tempo di una singola query: impiega in tutto circa 105 secondi, quasi
+tutti per leggere, decomprimere e pulire il file del dataset.
+
+Ecco i tempi, come mediana per fascia di |Q| (fasce 3–5 / 6–10 / 11–25 / 26–100 / oltre 100). Il
+brute force non dipende da k; MergeList è con k = 10:
 
 | Dataset | Colonne | Brute force (ms) | MergeList (ms) |
 |---|---|---|---|
 | 10k | 35.338 | 3,5 / 4,5 / 5,7 / 7,4 / 9,0 | 0,10 / 0,11 / 0,16 / 0,24 / 0,73 |
 | 100k | 377.772 | 38,9 / 45,1 / 54,1 / 66,2 / 79,6 | 0,14 / 0,15 / 0,20 / 0,28 / 0,95 |
-| completo | 2.122.422 | non misurato (stima: circa 220 / 250 / 300 / 370 / 450) | 0,17 / 0,18 / 0,25 / 0,35 / 1,34 |
+| completo | 2.122.422 | 211,5 / 266,9 / 326,9 / 412,0 / 491,6 | 0,17 / 0,18 / 0,25 / 0,35 / 1,34 |
 
-Passando da 10k a 100k (circa 10,7 volte le colonne) il brute force è diventato da 9 a 11 volte
-più lento: cresce in proporzione al numero di colonne, perché le confronta tutte. La stima per il
-completo (circa 5,6 volte le colonne del 100k) è ottenuta proprio così, moltiplicando i tempi del
-100k per 5,6: è una **stima**, non una misura. MergeList invece, con un dataset 60 volte più grande
+Il brute force cresce in proporzione al numero di colonne, perché le confronta tutte: da 10k a 100k
+(circa 10,7 volte le colonne) diventa da 9 a 11 volte più lento, da 100k al completo (circa 5,6
+volte le colonne) da 5,4 a 6,2 volte più lento. MergeList invece, con un dataset 60 volte più grande
 del 10k, passa da 0,10–0,73 ms a 0,17–1,34 ms: resta sotto i 2 ms in tutte le fasce.
 
 ### Brute force e MergeList seguono la stessa regola per i pareggi
@@ -259,8 +271,10 @@ Tutti i numeri sono del 10/12, misurati nella stessa sessione con la versione fi
 Sul 10k e sul 100k la correttezza è verificata con tutti e due i metodi (brute force in memoria e a
 lettura unica), sempre 600/600.
 
-Mediane con k = 10 sul 100k: MergeList da 0,14 a 0,95 ms, brute force da 39 a 80 ms
-(MergeList da circa 80 a circa 300 volte più veloce, a seconda della fascia).
+MergeList contro brute force (mediane per fascia; MergeList con k = 10): MergeList è più veloce da
+circa 12 a 41 volte sul 10k, da circa 80 a 300 volte sul 100k e da circa 370 a 1.450 volte sul
+completo. Il vantaggio cresce con il dataset; è più piccolo per le query con più di 100 valori,
+che fanno leggere a MergeList più posting list.
 
 ### Le query lente e la correzione dei pareggi
 Nella prima misura (9/12) sul completo 12 query su 150 superavano i 10 ms, per due motivi diversi:

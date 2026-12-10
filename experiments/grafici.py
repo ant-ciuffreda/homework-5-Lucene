@@ -1,7 +1,7 @@
 """Grafici degli esperimenti di MergeList (10k, 100k, dataset completo).
 
 Legge i CSV scritti da experiments/esperimenti.py e salva i PNG in results/figures/ con il
-prefisso "esperimenti_". 
+prefisso "esperimenti_".
 
 Grafici:
   1. tempo di MergeList per fascia di |Q| sui tre dataset
@@ -11,7 +11,7 @@ Grafici:
   4. tempo rispetto agli elementi letti dalle posting list (un punto per query)
   5. tempo rispetto a k
   6. prima e dopo la correzione dei pareggi
-  7. qualità del join migliore: frazione dei valori della query ritrovata dalla prima colonna
+  7. quanta parte della query copre la prima colonna trovata (overlap / |Q|)
 
 Tutti i tempi sono mediane delle 3 ripetizioni di ogni query (vedi esperimenti.py).
 """
@@ -261,12 +261,15 @@ def grafico_7(dati, out):
                     fontsize=7, color=GREY)
     ax.set_ylim(0, 1.12)
     ax.yaxis.set_major_formatter(mticker.PercentFormatter(1.0))
-    ax.set_title("Quanto della query ritrova la colonna migliore")
+    ax.set_title("Quanta parte della query copre la prima colonna trovata")
     ax.set(xlabel="|Q| = valori distinti della query", ylabel="overlap della 1ª colonna / |Q| (mediana)")
     ax.legend(frameon=False, title="dataset", loc="upper right", ncol=3)
-    footnote(fig, "150 query (30 per fascia di |Q|), stesse su tutti i dataset. Colonne della tabella "
-                  "della query escluse. "
-                  "100% = la colonna migliore contiene tutti i valori della query.")
+    senza = ", ".join(f"{d} {int((dati[d][dati[d]['k'] == 1]['n_risultati'] == 0).sum())}" for d in ds)
+    footnote(fig, "150 query (30 per fascia di |Q|), stesse su tutti i dataset. Prima colonna = quella con "
+                  "più valori in comune (colonne della tabella della query escluse); 100% = contiene tutti i "
+                  f"valori della query. Query senza nessuna colonna in comune (contate come 0%): {senza}. "
+                  "Con pochi valori la percentuale può assumere solo pochi valori (es. con 3 valori: 0, 33, "
+                  "67 o 100%).")
     save(fig, out, "7_qualita_join_migliore")
 
 

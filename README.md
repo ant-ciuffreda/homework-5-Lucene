@@ -102,6 +102,7 @@ Il piano giorno per giorno è in **[MILESTONES.md](MILESTONES.md)**.
 - le colonne con overlap 0 non vengono mai restituite
 - `query_values` va passato già normalizzato con `loader.normalize_value`
 - per gli esperimenti: `merge_list_with_stats(...)` restituisce anche le misure del costo; `open_index(dir)` apre il reader una volta sola
+  (`n_tie_candidates` = candidati a pari merito sulla soglia della top-k; `n_stored_read` ≤ k)
 
 ```bash
 python -m src.indexer --input data/raw/tables_10k.jsonl          # indice in indexes/tables_10k + riga in results/index_metrics.csv
@@ -160,6 +161,9 @@ Ogni decisione indica il file che la applica. Per cambiarne una: proposta nel gr
 - 1 documento Lucene = 1 colonna; ogni valore distinto è un termine del campo `val` (`StringField`: match esatto, nessun analyzer).
 - Colonne vuote scartate; valori oltre 32.766 byte scartati (limite di Lucene; sul dataset reale: 0).
 - `forceMerge(1)` alla fine: un solo segmento, tempi di MergeList più stabili.
+- `col_id` anche come doc values ordinati (`SortedDocValuesField`): MergeList ordina i pareggi con l'ordinale
+  (stesso ordine della stringa) e legge i campi memorizzati solo per i k risultati (PR #8: top-k identiche,
+  −38/40% di tempo sul completo, indice +3%). Un indice costruito prima di PR #8 funziona ma va ricostruito per il guadagno.
 
 ### MergeList — B e C, `src/mergelist.py` e `src/bruteforce.py`
 - Contratto e ordinamento: vedi la sezione "Contratto di MergeList" qui sopra

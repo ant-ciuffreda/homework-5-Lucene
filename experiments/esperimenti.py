@@ -65,7 +65,7 @@ COLONNE_CSV = [
     "dataset", "query_id", "query_col_id", "fascia", "n_valori_query", "k",
     # MergeList: tempi (mediana delle ripetizioni) e costi (uguali a ogni ripetizione)
     "ml_secondi", "ml_secondi_liste", "n_lists_read", "n_missing", "n_postings_read",
-    "n_candidates", "n_excluded", "n_stored_read",
+    "n_candidates", "n_excluded", "n_stored_read", "n_tie_candidates",
     # brute force
     "bf_secondi", "n_colonne_confrontate",
     # risultato
@@ -213,6 +213,7 @@ def main():
                     "n_candidates": stats["n_candidates"],
                     "n_excluded": stats["n_excluded"],
                     "n_stored_read": stats["n_stored_read"],
+                    "n_tie_candidates": stats["n_tie_candidates"],
                     "bf_secondi": "" if bf_secondi is None else f"{bf_secondi:.6f}",
                     "n_colonne_confrontate": len(colonne) if colonne else "",
                     "n_risultati": len(ml_risultati),

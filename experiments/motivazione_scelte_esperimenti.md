@@ -97,8 +97,9 @@ Riepilogo (il dettaglio di ogni esperimento è sotto):
 - **Metrica:** tempo di MergeList rispetto agli elementi letti.
 - **Perché:** due query con lo stesso |Q| possono avere costi molto diversi. Un valore comune
   (es. un nome di nazione) compare in decine di migliaia di colonne e ha una posting list
-  lunghissima; un valore raro compare in poche. Si registra anche quante colonne pari merito
-  MergeList deve leggere per decidere i pareggi (`n_stored_read`), perché anche questo costa tempo.
+  lunghissima; un valore raro compare in poche. Si registrano anche quante colonne sono a pari
+  merito al confine della top-k (`n_tie_candidates`) e di quante colonne MergeList legge i campi
+  memorizzati (`n_stored_read`), perché anche i pareggi costano tempo (sezione 5).
 - **Dati:** 10k, 100k, completo.
 
 ### Esperimento 6 – Scalabilità
@@ -146,7 +147,10 @@ Candidate per fascia nel 10k: 9.453 / 8.885 / 7.762 / 4.081 / 387.
 - **k = 1, 5, 10, 20** (README).
 - Per MergeList si usa `merge_list_with_stats` (ruolo B), che restituisce anche i **costi**:
   posting list lette, elementi letti, valori della query assenti dall'indice, candidati,
-  candidati esclusi, colonne lette per i pareggi.
+  candidati esclusi, candidati a pari merito al confine della top-k, colonne di cui si leggono i
+  campi memorizzati.
+- I risultati sono misurati con la versione di MergeList che ordina i pareggi con i **doc values**
+  di `col_id` (correzione di B del 9/12, sezione 5), su indici ricostruiti con quella versione.
 - Ogni misura è ripetuta **3 volte** e si tiene la **mediana**.
 - Prima delle misure, **5 query di riscaldamento** non misurate (le prime chiamate a Java sono
   più lente).
@@ -173,7 +177,7 @@ del computer, non da MergeList.
 
 ### Il confronto con il brute force è a favore del brute force
 Al brute force abbiamo dato un vantaggio: lavora su colonne già caricate in memoria, mentre MergeList
-le cerca nell'indice Lucene. Nonostante questo, sul 100k MergeList è da circa 70 a circa 300 volte più
+le cerca nell'indice Lucene. Nonostante questo, sul 100k MergeList è da circa 80 a circa 300 volte più
 veloce. Il vantaggio dato al brute force rende quindi il risultato più solido, non più debole.
 Il prezzo è che il brute force così com'è funziona solo se tutto il dataset sta in memoria.
 
@@ -190,23 +194,25 @@ di |Q| (fasce 3–5 / 6–10 / 11–25 / 26–100 / oltre 100), con k = 10:
 
 | Dataset | Colonne | Brute force (ms) | MergeList (ms) |
 |---|---|---|---|
-| 10k | 35.338 | 3,6 / 4,5 / 5,9 / 7,2 / 8,9 | 0,08 / 0,09 / 0,14 / 0,26 / 0,81 |
-| 100k | 377.772 | 38,6 / 45,1 / 54,1 / 66,4 / 80,3 | 0,17 / 0,15 / 0,31 / 0,35 / 1,13 |
-| completo | 2.122.422 | non misurato (stima: circa 220 / 250 / 300 / 370 / 450) | 0,25 / 0,25 / 0,44 / 0,47 / 1,82 |
+| 10k | 35.338 | 3,5 / 4,5 / 5,7 / 7,4 / 9,0 | 0,10 / 0,11 / 0,16 / 0,24 / 0,73 |
+| 100k | 377.772 | 38,9 / 45,1 / 54,1 / 66,2 / 79,6 | 0,14 / 0,15 / 0,20 / 0,28 / 0,95 |
+| completo | 2.122.422 | non misurato (stima: circa 220 / 250 / 300 / 370 / 450) | 0,17 / 0,18 / 0,25 / 0,35 / 1,34 |
 
 Passando da 10k a 100k (circa 10,7 volte le colonne) il brute force è diventato da 9 a 11 volte
 più lento: cresce in proporzione al numero di colonne, perché le confronta tutte. La stima per il
 completo (circa 5,6 volte le colonne del 100k) è ottenuta proprio così, moltiplicando i tempi del
 100k per 5,6: è una **stima**, non una misura. MergeList invece, con un dataset 60 volte più grande
-del 10k, passa da 0,08–0,81 ms a 0,25–1,82 ms: resta sotto i 2 ms in tutte le fasce.
+del 10k, passa da 0,10–0,73 ms a 0,17–1,34 ms: resta sotto i 2 ms in tutte le fasce.
 
-### Brute force e MergeList usano la stessa regola per i pareggi
-Il brute force di `src/bruteforce.py` ordina i risultati con la stessa funzione di MergeList
-(`sort_key`: overlap decrescente, poi `col_id` crescente). Se quella regola fosse sbagliata,
-sbaglierebbero tutti e due allo stesso modo e il confronto non se ne accorgerebbe. Per questo
-abbiamo due controlli indipendenti: sulle tabelle di prova l'ordine giusto, pareggi compresi, è
-stato calcolato a mano; e lo script a lettura unica usato sul completo non usa `sort_key`, ordina per
-conto suo, e dà comunque gli stessi risultati.
+### Brute force e MergeList seguono la stessa regola per i pareggi
+La regola (overlap decrescente, poi `col_id` crescente) è scritta una volta sola, nella funzione
+`sort_key` di `src/mergelist.py`, e il brute force di `src/bruteforce.py` usa proprio quella. Se la
+regola fosse sbagliata, sbaglierebbero tutti e due allo stesso modo e il confronto non se ne
+accorgerebbe. Per questo abbiamo due controlli indipendenti: sulle tabelle di prova l'ordine
+giusto, pareggi compresi, è stato calcolato a mano; e lo script a lettura unica usato sul completo
+non usa `sort_key`, ordina per conto suo, e dà comunque gli stessi risultati. In più MergeList, dopo
+la correzione dei pareggi, non usa più `sort_key` per ordinare ma l'ordine dei doc values: anche
+qui due codici diversi danno le stesse classifiche.
 
 ### Le query vengono dalle prime 10.000 tabelle
 Le stesse 150 query servono su tutti e tre i dataset, quindi dovevano esistere anche nel più
@@ -241,21 +247,45 @@ computer né Docker: i confronti tra i tre dataset sono quindi fatti nelle stess
 
 ## 5. Risultati
 
+Tutti i numeri sono del 10/12, misurati nella stessa sessione con la versione finale di MergeList
+(pareggi ordinati con i doc values).
+
 | Dataset | Colonne con valori | Top-k identiche al brute force | MergeList, mediana per fascia (k = 10) |
 |---|---|---|---|
-| 10k | 35.338 | 600 / 600 | 0,08 / 0,09 / 0,14 / 0,26 / 0,81 ms |
-| 100k | 377.772 | 600 / 600 | 0,17 / 0,15 / 0,31 / 0,35 / 1,13 ms |
-| completo | 2.122.422 | 600 / 600 (brute force a lettura unica, vedi esperimento 2) | 0,25 / 0,25 / 0,44 / 0,47 / 1,82 ms |
+| 10k | 35.338 | 600 / 600 | 0,10 / 0,11 / 0,16 / 0,24 / 0,73 ms |
+| 100k | 377.772 | 600 / 600 | 0,14 / 0,15 / 0,20 / 0,28 / 0,95 ms |
+| completo | 2.122.422 | 600 / 600 (brute force a lettura unica, vedi esperimento 2) | 0,17 / 0,18 / 0,25 / 0,35 / 1,34 ms |
 
-Mediane con k = 10 sul 100k: MergeList da 0,15 a 1,13 ms, brute force da 39 a 80 ms
-(MergeList da ~70 a ~300 volte più veloce, a seconda della fascia).
+Sul 10k e sul 100k la correttezza è verificata con tutti e due i metodi (brute force in memoria e a
+lettura unica), sempre 600/600.
 
-Sul completo 12 query su 150 superano i 10 ms (massimo 312 ms), per due motivi diversi:
-- **valori molto comuni**: posting list lunghe, quindi tanti elementi letti
-  (es. q032: 6 valori, 616.365 elementi letti, 312 ms);
-- **migliaia di pareggi al confine della top-k**: per ordinarli per `col_id` MergeList legge
-  il campo memorizzato di ogni colonna pari merito (es. q017: 1.446 elementi letti ma 1.427
-  letture per i pareggi, 11 ms).
+Mediane con k = 10 sul 100k: MergeList da 0,14 a 0,95 ms, brute force da 39 a 80 ms
+(MergeList da circa 80 a circa 300 volte più veloce, a seconda della fascia).
 
-Quindi il tempo dipende da quanti elementi si leggono e dai pareggi, non da |Q| da solo
-(esperimento 5).
+### Le query lente e la correzione dei pareggi
+Nella prima misura (9/12) sul completo 12 query su 150 superavano i 10 ms, per due motivi diversi:
+- **valori molto comuni**: posting list lunghissime, quindi tanti elementi letti (q032: 6 valori,
+  616.365 elementi letti);
+- **migliaia di colonne a pari merito al confine della top-k**: per ordinarle per `col_id`
+  MergeList leggeva i campi memorizzati di ognuna, circa 8 microsecondi l'una (q017: 1.446
+  elementi letti ma 1.427 colonne lette per i pareggi, 11 ms).
+
+Il secondo problema è stato corretto da B: il `col_id` è salvato anche come **doc values**, un
+numero d'ordine che ha lo stesso ordine della stringa e si legge molto più in fretta; i campi
+memorizzati si leggono solo per i k risultati finali. Le classifiche non cambiano (600/600 su tutti
+e tre i dataset con la nuova versione), l'indice cresce del 3% circa.
+
+| | Prima (9/12) | Dopo (10/12) |
+|---|---|---|
+| Tempo totale delle 600 misure sul completo | 2.245 ms | 1.387 ms (−38%) |
+| Tempo totale sul 100k / sul 10k | 601 / 219 ms | 421 / 197 ms |
+| Query sopra i 10 ms sul completo | 12 | 6 |
+| q017 (k = 20) | 11,4 ms | 0,9 ms |
+| q032 (k = 20) | 312 ms | 93 ms |
+| Colonne di cui si leggono i campi memorizzati | fino a 34.330 | al massimo k (20) |
+
+Il guadagno cresce con il dataset (−10% circa sul 10k, −30% sul 100k, −38% sul completo), perché più
+colonne ci sono, più sono i pareggi. Le 6 query ancora sopra i 10 ms leggono tutte da 92.000 a
+616.000 elementi: è il costo proprio di MergeList, che deve scorrere le posting list intere, e non
+dipende dai pareggi. Quindi il tempo dipende soprattutto da quanti elementi si leggono, non da |Q|
+da solo (esperimento 5).

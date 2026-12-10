@@ -1,4 +1,4 @@
-"""[Persona A] Grafici per la slide 4 (caratteristiche del dataset) dai CSV di stats_dataset.py.
+"""Grafici per la slide 4 (caratteristiche del dataset) dai CSV di stats_dataset.py.
 
 Uso (nel container, dalla radice del repo):
     python notebooks/plots_dataset.py results/stats_tables          # dataset completo

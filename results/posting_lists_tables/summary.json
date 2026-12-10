@@ -1,0 +1,15 @@
+{
+  "n_columns_indexed": 2122422,
+  "n_distinct_values": 8479492,
+  "n_postings": 21490734,
+  "mean_posting_length": 2.534436496903352,
+  "median_posting_length": 1,
+  "p90_posting_length": 3,
+  "p99_posting_length": 17,
+  "max_posting_length": 341219,
+  "pct_values_in_one_column": 0.785831273854613,
+  "share_postings_top1pct_values": 0.39773656125472495,
+  "share_postings_top01pct_values": 0.2644362017602563,
+  "index_dir": "indexes/tables",
+  "seconds": 30.2
+}

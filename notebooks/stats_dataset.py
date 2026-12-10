@@ -1,4 +1,4 @@
-"""[Persona A] Statistiche sul dataset "tables" (slide 4 della consegna) in UNA passata in streaming.
+"""Statistiche sul dataset "tables" (slide 4 della consegna) in UNA passata in streaming.
 
 Uso (nel container, dalla radice del repo):
     PYTHONPATH=. python notebooks/stats_dataset.py data/raw/tables_10k.jsonl          # prova (~5 s)

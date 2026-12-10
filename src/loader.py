@@ -1,4 +1,4 @@
-"""[Persona A - Dati] Lettura delle tabelle e normalizzazione dei valori.
+"""Lettura delle tabelle e normalizzazione dei valori.
 
 CONTRATTO (non cambiarlo senza avvisare il gruppo):
     iter_columns(path, limit=None) -> iteratore di Column
@@ -49,7 +49,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 from typing import IO, Iterator, Optional
 
-# --- Decisioni (sezione "Decisioni" del README; da confermare in riunione) -----------------
+# --- Decisioni (sezione "Decisioni" del README) -----------------
 # Valori considerati nulli DOPO la normalizzazione (minuscole + strip + NFKC).
 NULL_VALUES = frozenset({"", "\u2014", "\u2013", "-", "--", "null", "none", "nan", "n/a",
                          "unknown", "tbd", "tba"})

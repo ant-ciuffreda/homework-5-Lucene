@@ -54,9 +54,11 @@ def build_index(columns: Iterable[Column], index_dir: str,
     """
     lucene_env.init()
     from java.nio.file import Paths
-    from org.apache.lucene.document import Document, Field, StoredField, StringField
+    from org.apache.lucene.document import (Document, Field, SortedDocValuesField, StoredField,
+                                            StringField)
     from org.apache.lucene.index import IndexWriter, IndexWriterConfig
     from org.apache.lucene.store import FSDirectory
+    from org.apache.lucene.util import BytesRef
 
     shutil.rmtree(index_dir, ignore_errors=True)
 
@@ -82,6 +84,9 @@ def build_index(columns: Iterable[Column], index_dir: str,
                 continue
             doc = Document()
             doc.add(StringField(FIELD_COL_ID, col.col_id, Field.Store.YES))
+            # Stesso col_id anche come doc values ordinati: MergeList risolve i pareggi con l'ordinale
+            # (stesso ordine della stringa) senza leggere i campi memorizzati di ogni candidato.
+            doc.add(SortedDocValuesField(FIELD_COL_ID, BytesRef(col.col_id)))
             doc.add(StringField(FIELD_TABLE_ID, col.table_id, Field.Store.YES))
             doc.add(StoredField(FIELD_COL_NAME, col.col_name or ""))
             doc.add(StoredField(FIELD_N_VALUES, str(len(values))))

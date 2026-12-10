@@ -168,3 +168,13 @@ def test_casuale_uguale_a_oracolo(make_reader, seed):
         k = rnd.choice([1, 3, 5, 10, 50])
         exclude = rnd.choice([None, "t0", "t5"])
         assert merge_list(reader, query, k, exclude) == _oracolo(columns, query, k, exclude)
+
+
+def test_pareggi_letti_con_doc_values(make_reader):
+    # 30 colonne a pari merito: i campi memorizzati si leggono solo per i k risultati
+    cols = [Column(f"t{i}", 0, "c", frozenset({"x"})) for i in range(30)]
+    reader = make_reader(cols)
+    results, stats = merge_list_with_stats(reader, ["x"], k=3)
+    assert [r.col_id for r in results] == ["t0#0", "t1#0", "t10#0"]   # ordine delle stringhe
+    assert stats["n_tie_candidates"] == 30
+    assert stats["n_stored_read"] == 3

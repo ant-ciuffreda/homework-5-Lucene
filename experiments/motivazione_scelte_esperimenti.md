@@ -1,8 +1,7 @@
 # Motivazione delle scelte degli esperimenti 
 
 Questo file descrive **cosa misura ogni esperimento, come e perché**. È il riferimento per la
-tabella "obiettivo / metrica / risultato" richiesta dalla consegna (slide 3: *"una descrizione
-chiara e precisa di obiettivi e metriche di ciascun esperimento"*) e per la relazione.
+tabella "obiettivo / metrica / risultato" richiesta dalla consegna.
 
 File usati (i comandi per rifare gli esperimenti sono scritti in cima a ciascuno script):
 
@@ -41,7 +40,7 @@ Riepilogo (il dettaglio di ogni esperimento è sotto):
 | 4 | Efficienza al variare di k | Chiedere più risultati costa di più? | tempo mediano per k = 1, 5, 10, 20 | 10k, 100k, completo |
 | 5 | Costo di lettura | Il tempo dipende da quanti elementi si leggono nell'indice? | tempo rispetto agli elementi letti | 10k, 100k, completo |
 | 6 | Scalabilità | Quanto rallenta MergeList se il dataset diventa più grande? | tempo mediano sui tre dataset, stesse query | 10k, 100k, completo |
-| 7 | Efficacia | Le colonne trovate sono davvero utili per un join? | % di risultati giudicati sensati | sottoinsieme di query (da fare) |
+| 7 | Efficacia | Le colonne trovate sono davvero utili per un join? | % di risultati giudicati sensati | 25 query × primi 5 risultati sul completo |
 
 10k e 100k sono le prime 10.000 e 100.000 tabelle del dataset; "completo" sono tutte le
 550.271 tabelle. In tutti gli esperimenti di tempo, ogni query è eseguita 3 volte e si tiene il
@@ -114,14 +113,24 @@ Riepilogo (il dettaglio di ogni esperimento è sotto):
 - **Metrica:** tempo mediano di MergeList su ciascun dataset, per fascia di |Q|.
 - **Dati:** 10k (35.338 colonne), 100k (377.772), completo (2.122.422).
 
-### Esperimento 7 – Efficacia (da fare)
+### Esperimento 7 – Efficacia
 - **Obiettivo:** verificare che le colonne trovate siano davvero utili per un join, e non solo
   colonne con molti valori in comune per caso (per esempio due colonne "sì/no" hanno valori in
   comune, ma unirle non ha senso).
-- **Come:** per alcune query per fascia si guardano a mano i primi 5 risultati (nome della
-  colonna, pagina Wikipedia della tabella, valori in comune) e si giudica ognuno "sensato",
-  "per caso" o "incerto".
-- **Metrica:** percentuale di risultati sensati, per fascia di |Q|.
+- **Come:** 25 query (5 per fascia, seme 42, tra le 150 degli altri esperimenti che sul completo
+  hanno almeno un risultato) e, per ognuna, i primi 5 risultati di MergeList sul completo: 120
+  risultati (alcune query ne hanno meno di 5). Ogni risultato è giudicato a mano in una di quattro
+  categorie: **S** sensato, **D** duplicato (copia della stessa tabella), **C** casuale (valori
+  uguali ma significato diverso: omonimi, etichette come ko/tko o yes/no), **I** incerto. Le
+  regole sono in `results/efficacia/regole_giudizi.md`.
+- **Giudici:** Elena e Antonio, ognuno da solo su tutti i 120 risultati e poi con una revisione
+  individuale dei propri giudizi; come terzo giudice, per avere una maggioranza, il modello
+  linguistico Claude, che ha visto i giudizi umani e applica le stesse regole. Ai giudici non sono
+  mostrati né la posizione in classifica né il numero di valori in comune, per non influenzarli.
+- **Metrica:** giudizio finale a maggioranza (almeno 2 su 3, altrimenti I); percentuale di
+  risultati per categoria e per fascia di |Q|; risultati sensati tra i primi 1, 3, 5; accordo tra i
+  giudici (percentuale e kappa di Cohen).
+- **Script:** `experiments/efficacia.py` (`prepara` e `calcola`).
 
 ---
 
@@ -248,6 +257,16 @@ colonne da 3 valori: q017 ha 1.427 candidate su 1.428 a pari merito). Colonne co
 molto generici (per esempio maschio/femmina con qualche variante) superano comunque il filtro e
 possono dare join poco sensati: lo verifichiamo nell'esperimento di efficacia.
 
+### L'efficacia è un giudizio soggettivo
+Decidere se un join "ha senso" non ha una risposta unica: l'accordo tra i due giudici umani, dopo
+la revisione, è del 64% (kappa di Cohen 0,38, accordo discreto). Il disaccordo più frequente è su
+liste che contengono le stesse entità (per esempio gli stessi attori o le stesse case di
+videogiochi in tabelle di argomento diverso): per uno è sensato, per l'altro casuale. Inoltre il
+risultato finale dipende molto dal terzo giudice: con i soli due giudici umani, mettendo "incerto"
+dove non sono d'accordo, i sensati sarebbero il 22% e gli incerti il 36% (invece di 54% e 2%). Il
+campione è piccolo (120 risultati) e le percentuali per fascia si basano su 21–25 risultati
+ciascuna: vanno lette come indicazioni, non come misure precise.
+
 ### Un solo computer
 Tutte le misure sono fatte sullo stesso computer (MacBook Air, Docker con 8 GiB). Su un'altra
 macchina i tempi assoluti sarebbero diversi, e anche sullo stesso computer possono cambiare da un
@@ -303,3 +322,26 @@ colonne ci sono, più sono i pareggi. Le 6 query ancora sopra i 10 ms leggono tu
 616.000 elementi: è il costo proprio di MergeList, che deve scorrere le posting list intere, e non
 dipende dai pareggi. Quindi il tempo dipende soprattutto da quanti elementi si leggono, non da |Q|
 da solo (esperimento 5).
+
+### Efficacia
+Giudizio finale a maggioranza dei tre giudici sui 120 risultati (25 query, primi 5 risultati sul
+completo):
+
+| Fascia di \|Q\| | Risultati | Sensati | Duplicati | Casuali | Incerti |
+|---|---|---|---|---|---|
+| 3-5 | 24 | 58% | 8% | 33% | 0% |
+| 6-10 | 21 | 48% | 5% | 48% | 0% |
+| 11-25 | 25 | 48% | 4% | 48% | 0% |
+| 26-100 | 25 | 56% | 0% | 36% | 8% |
+| >100 | 25 | 60% | 4% | 32% | 4% |
+| **tutte** | **120** | **54%** | **4%** | **39%** | **2%** |
+
+Risultati sensati tra i primi 1, 3, 5: 13/25 (52%), 40/73 (55%), 65/120 (54%). Solo 3 risultati
+su 120 non hanno una maggioranza.
+
+Circa metà dei join trovati ha senso, in tutte le fasce. Il 39% è casuale: colonne che
+condividono valori uguali con significato diverso (omonimi, nomi propri comuni, etichette come
+ko/tko). È il limite di un metodo che guarda solo l'uguaglianza dei valori e non il loro
+significato: MergeList trova esattamente le colonne con più valori in comune (esperimenti 1 e 2),
+ma "più valori in comune" non vuol dire sempre "join utile". Accordo tra i giudici: Elena–Antonio
+64% (kappa 0,38), Elena–Claude 73% (0,53), Antonio–Claude 62% (0,37).

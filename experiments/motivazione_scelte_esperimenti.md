@@ -150,7 +150,7 @@ Candidate per fascia nel 10k: 9.453 / 8.885 / 7.762 / 4.081 / 387.
 ## 3. Parametri e misure
 
 - **k = 1, 5, 10, 20** (README).
-- Per MergeList si usa `merge_list_with_stats` (ruolo B), che restituisce anche i **costi**:
+- Per MergeList si usa `merge_list_with_stats` (src/mergelist.py), che restituisce anche i **costi**:
   posting list lette, elementi letti, valori della query assenti dall'indice, candidati,
   candidati esclusi, candidati a pari merito al confine della top-k, colonne di cui si leggono i
   campi memorizzati.

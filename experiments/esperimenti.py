@@ -143,7 +143,7 @@ def misura_bruteforce(colonne, valori, k, escludi, ripetizioni):
 
 
 def main():
-    p = argparse.ArgumentParser(description="Esperimenti MergeList vs brute force (ruolo C).")
+    p = argparse.ArgumentParser(description="Esperimenti MergeList vs brute force.")
     p.add_argument("--input", required=True, help="dataset: tables_10k.jsonl, tables_100k.jsonl o tables.tar.gz")
     p.add_argument("--index-dir", required=True, help="indice Lucene dello STESSO campione")
     p.add_argument("--out", default=None, help="CSV di uscita (default: results/esperimenti_<10k|100k|completo>.csv)")

@@ -70,7 +70,7 @@ def carica_colonne(percorso, min_libera_mb):
 
 
 def main():
-    p = argparse.ArgumentParser(description="Tempo del brute force sul dataset completo (ruolo C).")
+    p = argparse.ArgumentParser(description="Tempo del brute force sul dataset completo.")
     p.add_argument("--input", default="data/raw/tables.tar.gz")
     p.add_argument("--query-file", default="results/query_esperimenti.json")
     p.add_argument("--out", default="results/bruteforce_completo.csv")

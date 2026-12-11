@@ -82,7 +82,7 @@ def top_brute_force_in_streaming(percorso_input, query, k_max):
 
 
 def main():
-    p = argparse.ArgumentParser(description="Correttezza di MergeList in streaming (ruolo C).")
+    p = argparse.ArgumentParser(description="Correttezza di MergeList in streaming.")
     p.add_argument("--input", required=True, help="dataset: tables_10k.jsonl, tables_100k.jsonl o tables.tar.gz")
     p.add_argument("--index-dir", required=True, help="indice Lucene dello STESSO dataset")
     p.add_argument("--query-file", default=FILE_QUERY)

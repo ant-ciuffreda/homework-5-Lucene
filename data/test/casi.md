@@ -1,4 +1,4 @@
-# Casi difficili del dataset di test (ruolo C)
+# Casi difficili del dataset di test
 
 | # | Caso | Comportamento atteso |
 |---|---|---|

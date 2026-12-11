@@ -1,4 +1,4 @@
-"""[Persona C - Valutazione] Oracolo a forza bruta, senza Lucene.
+"""Oracolo a forza bruta, senza Lucene.
 
 Fa automaticamente quello che si fa a mano per calcolare expected.json:
 per ogni colonna del dataset conta i valori in comune con la query

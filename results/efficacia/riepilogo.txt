@@ -1,0 +1,27 @@
+Efficacia di MergeList: 120 risultati, giudici: elena, antonio, claude
+
+ACCORDO A COPPIE (righe giudicate da entrambi)
+  elena e antonio: 120 righe, stesso giudizio 77 (64%), kappa di Cohen 0.38
+  elena e claude: 120 righe, stesso giudizio 88 (73%), kappa di Cohen 0.53
+  antonio e claude: 120 righe, stesso giudizio 74 (62%), kappa di Cohen 0.37
+  (kappa: 1 = accordo perfetto, 0 = come tirando a sorte; 0,41-0,60 moderato, 0,61-0,80 buono)
+
+GIUDIZI DI OGNI GIUDICE
+     elena: S  55  D  10  C  51  I   4   (senza giudizio: 0)
+   antonio: S  38  D   5  C  77  I   0   (senza giudizio: 0)
+    claude: S  82  D   3  C  33  I   2   (senza giudizio: 0)
+  giudizio finale deciso da: maggioranza 117, nessuna maggioranza 3
+
+GIUDIZIO FINALE PER FASCIA DI |Q| (% dei risultati della fascia)
+     fascia risultati     sensato   duplicato     casuale     incerto
+        3-5        24         58%          8%         33%          0%
+       6-10        21         48%          5%         48%          0%
+      11-25        25         48%          4%         48%          0%
+     26-100        25         56%          0%         36%          8%
+       >100        25         60%          4%         32%          4%
+      tutte       120         54%          4%         39%          2%
+
+RISULTATI SENSATI TRA I PRIMI k (sul giudizio finale)
+  primi 1: 13/25 sensati (52%)
+  primi 3: 40/73 sensati (55%)
+  primi 5: 65/120 sensati (54%)

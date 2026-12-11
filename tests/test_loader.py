@@ -1,4 +1,4 @@
-"""[Persona A] Test del loader. Non usano PyLucene: girano anche fuori dal container."""
+"""Test del loader. Non usano PyLucene: girano anche fuori dal container."""
 import io
 import json
 import tarfile

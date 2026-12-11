@@ -1,0 +1,121 @@
+riga,query_id,fascia,posizione,query_colonna,risultato_colonna,overlap,giudizio_elena,giudizio_antonio,giudizio_claude,giudizio_finale,deciso_da
+1,q020,3-5,1,,,5,C,C,C,C,maggioranza
+2,q020,3-5,2,,,5,C,C,C,C,maggioranza
+3,q020,3-5,3,,,5,C,C,C,C,maggioranza
+4,q020,3-5,4,,,5,C,C,C,C,maggioranza
+5,q020,3-5,5,,,5,C,C,C,C,maggioranza
+6,q015,3-5,1,Championship,Championship,4,D,D,D,D,maggioranza
+7,q015,3-5,2,Championship,Championship,1,S,S,S,S,maggioranza
+8,q015,3-5,3,Championship,Title,1,S,S,S,S,maggioranza
+9,q015,3-5,4,Championship,Championship,1,S,S,S,S,maggioranza
+10,q011,3-5,1,Portrayed by,Lead actor or actress/portrayed by,1,S,C,S,S,maggioranza
+11,q011,3-5,2,Portrayed by,Gold,1,C,C,C,C,maggioranza
+12,q011,3-5,3,Portrayed by,Gold,1,C,C,C,C,maggioranza
+13,q011,3-5,4,Portrayed by,Actor,1,S,C,S,S,maggioranza
+14,q011,3-5,5,Portrayed by,Actor/actress,1,S,C,S,S,maggioranza
+15,q027,3-5,1,Province,Province Autonomous area Municipality,3,D,D,S,D,maggioranza
+16,q027,3-5,2,Province,Administrative Division,3,S,S,S,S,maggioranza
+17,q027,3-5,3,Province,Province,3,S,S,S,S,maggioranza
+18,q027,3-5,4,Province,Name,3,S,C,S,S,maggioranza
+19,q027,3-5,5,Province,Subdivision name,3,C,C,S,C,maggioranza
+20,q023,3-5,1,Developer,Developer,4,S,S,S,S,maggioranza
+21,q023,3-5,2,Developer,Developer,2,S,S,S,S,maggioranza
+22,q023,3-5,3,Developer,Developer,2,S,C,S,S,maggioranza
+23,q023,3-5,4,Developer,Developer(s),2,S,C,S,S,maggioranza
+24,q023,3-5,5,Developer,Developer,2,S,C,S,S,maggioranza
+25,q045,6-10,1,Opponents,Team \ Host,6,C,C,S,C,maggioranza
+26,q045,6-10,2,Opponents,Team,6,C,C,S,C,maggioranza
+27,q045,6-10,3,Opponents,Team,6,C,C,S,C,maggioranza
+28,q045,6-10,4,Opponents,Country,6,C,C,S,C,maggioranza
+29,q045,6-10,5,Opponents,Team,6,C,C,S,C,maggioranza
+30,q054,6-10,1,Film,Winner and nominees,5,S,S,S,S,maggioranza
+31,q054,6-10,2,Film,Film,5,S,S,S,S,maggioranza
+32,q054,6-10,3,Film,Film,4,S,S,S,S,maggioranza
+33,q054,6-10,4,Film,Film,4,S,S,S,S,maggioranza
+34,q054,6-10,5,Film,Film,4,S,S,S,S,maggioranza
+35,q046,6-10,1,Nickname,Nickname,10,C,C,C,C,maggioranza
+36,q046,6-10,2,Nickname,Nickname,10,C,C,C,C,maggioranza
+37,q046,6-10,3,Nickname,Nickname,10,C,C,C,C,maggioranza
+38,q046,6-10,4,Nickname,Nickname,9,C,C,C,C,maggioranza
+39,q046,6-10,5,Nickname,Nickname,7,C,C,C,C,maggioranza
+40,q042,6-10,1,Award,Award,4,S,C,S,S,maggioranza
+41,q042,6-10,2,Award,Award,3,S,C,S,S,maggioranza
+42,q042,6-10,3,Award,Award,3,S,C,S,S,maggioranza
+43,q042,6-10,4,Award,Award,3,S,C,S,S,maggioranza
+44,q042,6-10,5,Award,Award,3,S,C,S,S,maggioranza
+45,q047,6-10,1,Foundation,Foundation,10,D,D,D,D,maggioranza
+46,q074,11-25,1,Notes,Notes,3,C,C,C,C,maggioranza
+47,q074,11-25,2,Notes,Notes,3,C,C,C,C,maggioranza
+48,q074,11-25,3,Notes,Notes,2,C,C,C,C,maggioranza
+49,q074,11-25,4,Notes,Notes,2,C,C,C,C,maggioranza
+50,q074,11-25,5,Notes,Notes,2,C,C,C,C,maggioranza
+51,q075,11-25,1,Album,Artist,1,S,C,C,C,maggioranza
+52,q075,11-25,2,Album,Album,1,S,S,S,S,maggioranza
+53,q075,11-25,3,Album,Artist,1,C,C,C,C,maggioranza
+54,q075,11-25,4,Album,Artist,1,C,C,C,C,maggioranza
+55,q075,11-25,5,Album,Album,1,C,C,C,C,maggioranza
+56,q085,11-25,1,Location of headquarters,Location of headquarters,9,D,D,I,D,maggioranza
+57,q085,11-25,2,Location of headquarters,Location,3,S,C,S,S,maggioranza
+58,q085,11-25,3,Location of headquarters,Location,3,S,S,S,S,maggioranza
+59,q085,11-25,4,Location of headquarters,Chapter Location,3,S,C,S,S,maggioranza
+60,q085,11-25,5,Location of headquarters,Headquarters,3,S,S,S,S,maggioranza
+61,q076,11-25,1,"Conductor, Opera house and orchestra","Opera house and orchestra, conductor",1,C,S,S,S,maggioranza
+62,q076,11-25,2,"Conductor, Opera house and orchestra","Conductor, Opera house and orchestra",1,C,S,S,S,maggioranza
+63,q076,11-25,3,"Conductor, Opera house and orchestra","Conductor, Ensemble",1,C,C,S,C,maggioranza
+64,q076,11-25,4,"Conductor, Opera house and orchestra","Conductor, Ensemble",1,C,C,S,C,maggioranza
+65,q076,11-25,5,"Conductor, Opera house and orchestra","Conductor, Opera house and orchestra",1,C,C,S,C,maggioranza
+66,q069,11-25,1,Featured character(s),Featured character(s),8,D,S,S,S,maggioranza
+67,q069,11-25,2,Featured character(s),Featured character(s),8,D,S,S,S,maggioranza
+68,q069,11-25,3,Featured character(s),Featured character(s),7,D,S,S,S,maggioranza
+69,q069,11-25,4,Featured character(s),Featured character(s),7,D,S,S,S,maggioranza
+70,q069,11-25,5,Featured character(s),Featured character(s),6,D,S,S,S,maggioranza
+71,q119,26-100,1,Title,Title(s),4,C,C,C,C,maggioranza
+72,q119,26-100,2,Title,Title,3,S,C,S,S,maggioranza
+73,q119,26-100,3,Title,Title,3,S,C,S,S,maggioranza
+74,q119,26-100,4,Title,Series,3,S,C,S,S,maggioranza
+75,q119,26-100,5,Title,Title,3,S,C,S,S,maggioranza
+76,q117,26-100,1,Language,Language name,35,I,S,S,S,maggioranza
+77,q117,26-100,2,Language,,34,C,C,S,C,maggioranza
+78,q117,26-100,3,Language,Language,32,I,C,S,I,nessuna maggioranza
+79,q117,26-100,4,Language,Language,32,S,S,S,S,maggioranza
+80,q117,26-100,5,Language,Language,32,I,C,S,I,nessuna maggioranza
+81,q091,26-100,1,,Ethnic group,9,S,S,S,S,maggioranza
+82,q091,26-100,2,,Demonyms,6,C,C,S,C,maggioranza
+83,q091,26-100,3,,Majority,6,S,S,S,S,maggioranza
+84,q091,26-100,4,,Demonyms,5,C,C,S,C,maggioranza
+85,q091,26-100,5,,People,3,S,S,S,S,maggioranza
+86,q093,26-100,1,Manufacturer,Developer,7,S,S,S,S,maggioranza
+87,q093,26-100,2,Manufacturer,Publisher,7,S,C,S,S,maggioranza
+88,q093,26-100,3,Manufacturer,Developer,7,S,S,S,S,maggioranza
+89,q093,26-100,4,Manufacturer,Developer(s),6,S,S,S,S,maggioranza
+90,q093,26-100,5,Manufacturer,Publisher(s),6,S,C,S,S,maggioranza
+91,q104,26-100,1,Role,1964,4,C,C,C,C,maggioranza
+92,q104,26-100,2,Role,1967,4,C,C,C,C,maggioranza
+93,q104,26-100,3,Role,Role,4,C,C,C,C,maggioranza
+94,q104,26-100,4,Role,Role,3,C,C,C,C,maggioranza
+95,q104,26-100,5,Role,Role,3,C,C,C,C,maggioranza
+96,q146,>100,1,Album,Title,3,S,S,S,S,maggioranza
+97,q146,>100,2,Album,Artist,3,C,C,C,C,maggioranza
+98,q146,>100,3,Album,Album,3,S,S,S,S,maggioranza
+99,q146,>100,4,Album,Artist,2,C,C,C,C,maggioranza
+100,q146,>100,5,Album,Album,2,S,C,S,S,maggioranza
+101,q140,>100,1,Crash site,Location,13,C,C,S,C,maggioranza
+102,q140,>100,2,Crash site,Country,12,C,C,S,C,maggioranza
+103,q140,>100,3,Crash site,Country,12,C,S,S,S,maggioranza
+104,q140,>100,4,Crash site,Country name,12,C,S,S,S,maggioranza
+105,q140,>100,5,Crash site,Country or unrecognized territory,12,C,S,S,S,maggioranza
+106,q130,>100,1,Country,State or territory,166,S,C,S,S,maggioranza
+107,q130,>100,2,Country,Country,165,S,C,S,S,maggioranza
+108,q130,>100,3,Country,Country name,163,S,C,S,S,maggioranza
+109,q130,>100,4,Country,Country or territory,163,S,C,S,S,maggioranza
+110,q130,>100,5,Country,Country,163,S,C,S,S,maggioranza
+111,q126,>100,1,Album,Album,15,S,S,S,S,maggioranza
+112,q126,>100,2,Album,Album,6,S,S,S,S,maggioranza
+113,q126,>100,3,Album,Album,6,I,S,S,S,maggioranza
+114,q126,>100,4,Album,Album,5,D,D,D,D,maggioranza
+115,q126,>100,5,Album,Album,5,S,C,I,I,nessuna maggioranza
+116,q143,>100,1,Notes,Notes,11,S,C,S,S,maggioranza
+117,q143,>100,2,Notes,Song title,4,C,C,C,C,maggioranza
+118,q143,>100,3,Notes,Title,2,C,C,C,C,maggioranza
+119,q143,>100,4,Notes,Title,2,C,C,C,C,maggioranza
+120,q143,>100,5,Notes,Song,2,C,C,C,C,maggioranza

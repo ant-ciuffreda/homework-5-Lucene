@@ -1,0 +1,121 @@
+riga,giudizio,nota
+1,C,"ko/tko/pts: etichette di esito, non le stesse cose"
+2,C,"ko/tko/pts: etichette di esito, non le stesse cose"
+3,C,"ko/tko/pts: etichette di esito, non le stesse cose"
+4,C,"ko/tko/pts: etichette di esito, non le stesse cose"
+5,C,"ko/tko/pts: etichette di esito, non le stesse cose"
+6,D,probabile copia: stessa tabella dei titoli WWE
+7,S,"stesso titolo WWE (entità precisa), tabella diversa con altre informazioni"
+8,S,"stesso titolo WWE (entità precisa), tabella diversa con altre informazioni"
+9,S,"stesso titolo WWE (entità precisa), tabella diversa con altre informazioni"
+10,S,corey hawkins: stesso attore
+11,C,chris hamilton: omonimo (attore / ciclista)
+12,C,chris hamilton: omonimo (attore / ciclista)
+13,S,corey hawkins: stesso attore
+14,S,corey hawkins: stesso attore
+15,S,"stessa pagina ma tabella diversa (province con altri dati), non copia"
+16,S,"stesse province cinesi, altre informazioni"
+17,S,"stesse province cinesi, altre informazioni"
+18,S,"stesse province cinesi, altre informazioni"
+19,S,"stesse province cinesi, altre informazioni"
+20,S,stesse case di videogiochi
+21,S,stesse case di videogiochi
+22,S,stesse case di videogiochi
+23,S,stesse case di videogiochi
+24,S,stesse case di videogiochi
+25,S,"stesse nazionali di cricket (entità), altre informazioni"
+26,S,"stesse nazionali di cricket (entità), altre informazioni"
+27,S,"stesse nazionali di cricket (entità), altre informazioni"
+28,S,"stesse nazionali di cricket (entità), altre informazioni"
+29,S,"stesse nazionali di cricket (entità), altre informazioni"
+30,S,stessi film
+31,S,stessi film
+32,S,stessi film
+33,S,stessi film
+34,S,stessi film
+35,C,"soprannomi (panthers, pirates…) condivisi da molte università diverse: non identificano la stessa squadra"
+36,C,"soprannomi (panthers, pirates…) condivisi da molte università diverse: non identificano la stessa squadra"
+37,C,"soprannomi (panthers, pirates…) condivisi da molte università diverse: non identificano la stessa squadra"
+38,C,"soprannomi (panthers, pirates…) condivisi da molte università diverse: non identificano la stessa squadra"
+39,C,"soprannomi (panthers, pirates…) condivisi da molte università diverse: non identificano la stessa squadra"
+40,S,stessi enti che assegnano premi
+41,S,stessi enti che assegnano premi
+42,S,stessi enti che assegnano premi
+43,S,stessi enti che assegnano premi
+44,S,stessi enti che assegnano premi
+45,D,probabile copia: stessi monasteri della contea di Cavan
+46,C,frasi generiche sulle uscite autostradali
+47,C,frasi generiche sulle uscite autostradali
+48,C,frasi generiche sulle uscite autostradali
+49,C,frasi generiche sulle uscite autostradali
+50,C,frasi generiche sulle uscite autostradali
+51,C,"""today is the day"": album nella query, band nel risultato (omonimo)"
+52,S,stesso album (hotel engel)
+53,C,"""today is the day"": album / band o album di altri (omonimo)"
+54,C,"""today is the day"": album / band o album di altri (omonimo)"
+55,C,"""today is the day"": album / band o album di altri (omonimo)"
+56,I,"pagine quasi uguali, sovrapposizione parziale: non chiaro se è la stessa tabella"
+57,S,"stesse località, altre informazioni"
+58,S,"stesse località, altre informazioni"
+59,S,"stesse località, altre informazioni"
+60,S,"stesse località, altre informazioni"
+61,S,"stessa coppia direttore + orchestra (James Levine, Met)"
+62,S,"stessa coppia direttore + orchestra (James Levine, Met)"
+63,S,"stessa coppia direttore + orchestra (James Levine, Met)"
+64,S,"stessa coppia direttore + orchestra (James Levine, Met)"
+65,S,"stessa coppia direttore + orchestra (James Levine, Met)"
+66,S,stessa pagina ma stagioni diverse (tabelle diverse); stessi personaggi
+67,S,stessa pagina ma stagioni diverse (tabelle diverse); stessi personaggi
+68,S,stessa pagina ma stagioni diverse (tabelle diverse); stessi personaggi
+69,S,stessa pagina ma stagioni diverse (tabelle diverse); stessi personaggi
+70,S,stessa pagina ma stagioni diverse (tabelle diverse); stessi personaggi
+71,C,titoli di serie TV / videogiochi omonimi
+72,S,stesse serie TV
+73,S,stesse serie TV
+74,S,stesse serie TV
+75,S,stesse serie TV
+76,S,stesse lingue
+77,S,stesse lingue
+78,S,stesse lingue
+79,S,stesse lingue
+80,S,stesse lingue
+81,S,stessi popoli / gruppi etnici
+82,S,stessi popoli / gruppi etnici
+83,S,stessi popoli / gruppi etnici
+84,S,stessi popoli / gruppi etnici
+85,S,stessi popoli / gruppi etnici
+86,S,stesse aziende di videogiochi
+87,S,stesse aziende di videogiochi
+88,S,stesse aziende di videogiochi
+89,S,stesse aziende di videogiochi
+90,S,stesse aziende di videogiochi
+91,C,nomi di personaggi / nomi di uragani: omonimi
+92,C,nomi di personaggi / nomi di uragani: omonimi
+93,C,nomi propri di personaggi diversi (omonimi)
+94,C,nomi propri di personaggi diversi (omonimi)
+95,C,nomi propri di personaggi diversi (omonimi)
+96,S,stessi album
+97,C,titoli di album uguali al nome di artisti (omonimi album/artista)
+98,S,stessi album
+99,C,titoli di album uguali al nome di artisti (omonimi album/artista)
+100,S,stessi album
+101,S,stesse città
+102,S,stessi paesi
+103,S,stessi paesi
+104,S,stessi paesi
+105,S,stessi paesi
+106,S,stessi paesi
+107,S,stessi paesi
+108,S,stessi paesi
+109,S,stessi paesi
+110,S,stessi paesi
+111,S,stessi album
+112,S,stessi album
+113,S,stessi album
+114,D,"stessa pagina, album ripetuti nella stessa lista"
+115,I,titoli generici (greatest hits…) misti ad album precisi: non decidibile
+116,S,stessi radiodrammi
+117,C,titoli di canzoni / radiodrammi omonimi
+118,C,titoli di canzoni / radiodrammi omonimi
+119,C,titoli di canzoni / radiodrammi omonimi
+120,C,titoli di canzoni / radiodrammi omonimi

@@ -20,8 +20,8 @@ I sei controlli
 ---------------
   1. Brute force = a mano       le 13 classifiche del brute force sono uguali a quelle
                                 calcolate a mano. Così si sa che il brute force è giusto.
-  2. Loader = a mano            il loader (ruolo A) pulisce le 17 colonne come a mano.
-  3. MergeList = a mano         le 13 classifiche di MergeList (ruolo B) sono uguali a
+  2. Loader = a mano            il loader pulisce le 17 colonne come a mano.
+  3. MergeList = a mano         le 13 classifiche di MergeList sono uguali a
                                 quelle calcolate a mano.
   4. MergeList = brute force    sulle stesse 13 query i due programmi danno la stessa classifica.
   5. Percorso completo          tabelle -> loader -> indice Lucene -> MergeList dà le
@@ -99,7 +99,7 @@ def colonne_loader():
     try:
         cols = list(iter_columns(str(DATA / "tables_test.jsonl")))
     except NotImplementedError:
-        pytest.skip("loader.iter_columns non ancora implementato su questo branch (ruolo A)")
+        pytest.skip("loader.iter_columns non ancora implementato su questo branch")
     return {c.col_id: c for c in cols}
 
 

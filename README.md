@@ -1,180 +1,157 @@
 # Homework 5 – MergeList per Joinable Table Search (PyLucene)
 
-Dato un insieme di valori (la colonna query), trovare le k colonne del dataset con l'intersezione
-più grande, usando MergeList su un indice inverso Apache Lucene (PyLucene).
+Dato un insieme di valori (la colonna query), il progetto individua le $k$ colonne del dataset con l'intersezione più ampia tramite l'algoritmo **MergeList** su un indice inverso **Apache Lucene** (tramite **PyLucene**).
 
-## Setup (una volta sola, ~30 minuti + download immagine ~550 MB compressi)
+## Setup dell'ambiente
 
-Requisiti: Docker Desktop avviato, VS Code con le estensioni **Dev Containers** e (solo Windows) **WSL**, entrambe di Microsoft.
+Il setup richiede circa 30 minuti (più il download dell'immagine del container, circa 550 MB compressi).
+Requisiti: **Docker Desktop** avviato, **VS Code** con l'estensione **Dev Containers** (Microsoft) e, su Windows, l'estensione **WSL** (Microsoft).
 
-### Windows (percorso testato)
+### Windows
 
-1. PowerShell **come amministratore**: `wsl --install -d Ubuntu`, poi crea utente e password Linux.
-2. PowerShell: `wsl --set-default Ubuntu`
-3. Docker Desktop → **Settings → WSL integration** → attiva **Ubuntu** → **Apply**.
-4. Nel **terminale Ubuntu**:
+1. Apri **PowerShell come amministratore** ed esegui:
+   ```powershell
+   wsl --install -d Ubuntu
+   ```
+   Completa la creazione di utente e password Linux.
+2. Imposta Ubuntu come distribuzione predefinita:
+   ```powershell
+   wsl --set-default Ubuntu
+   ```
+3. In **Docker Desktop**, vai su **Settings → WSL integration**, abilita **Ubuntu** e clicca su **Apply**.
+4. Dal **terminale Ubuntu**, clona la repository e apri il progetto in VS Code:
    ```bash
    cd ~
    git clone https://github.com/ant-ciuffreda/homework-5-Lucene.git
    cd homework-5-Lucene
    code .
    ```
-5. In basso a sinistra in VS Code deve comparire **`WSL: Ubuntu`**. Nel terminale di VS Code, `docker version` deve mostrare sia *Client* sia *Server*.
-6. `F1` → **Dev Containers: Reopen in Container**. Il primo avvio scarica l'immagine (può richiedere parecchi minuti).
-7. Alla fine deve comparire `Smoke test OK`. Per rilanciarlo: `python -m src.smoke_test`
+5. In VS Code verifica che in basso a sinistra sia indicato **`WSL: Ubuntu`** e che nel terminale integrato `docker version` mostri sia *Client* sia *Server*.
+6. Premi `F1` e seleziona **Dev Containers: Reopen in Container**. Il primo avvio scaricherà l'immagine del container e potrà richiedere diversi minuti.
+7. Al termine del build deve comparire `Smoke test OK`. Per rieseguirlo in seguito:
+   ```bash
+   python -m src.smoke_test
+   ```
 
-**Non** clonare in `C:\...`: il container è più lento e i tempi degli esperimenti risulterebbero falsati.
+> **Nota:** non clonare la repository in `C:\...`: l'accesso al filesystem Windows dal container è più lento e può alterare i tempi di esecuzione degli esperimenti.
 
-### Mac
+### macOS
 
-L'immagine di PyLucene esiste sia per Mac Apple Silicon (M1/M2/M3/M4) sia per Intel: gira nativa, senza emulazione.
+L'immagine di PyLucene è disponibile nativamente sia per architetture Apple Silicon (M1/M2/M3/M4) sia per Intel, senza emulazione.
 
-1. **Docker Desktop per Mac**: scarica la versione giusta per il tuo chip (menu Apple → *Informazioni su questo Mac* → *Chip*: "Apple M…" = Apple Silicon, "Intel" = Intel). Avvialo e aspetta *Engine running* in basso a sinistra.
-2. **Memoria di Docker**: Docker Desktop → **Settings → Resources** → *Memory* almeno **6 GB**, poi **Apply & restart**. La JVM di Lucene è configurata per usare fino a 4 GB (`maxheap` in `src/lucene_env.py`). Con un Mac da 8 GB di RAM metti 4 GB in Docker e cambia `maxheap` in `"2g"`.
-3. **Git**: nel Terminale digita `git --version`. Se macOS propone di installare gli *Strumenti da riga di comando*, accetta.
-4. **VS Code**: installa l'estensione **Dev Containers** (Microsoft). Per avere il comando `code` nel Terminale: in VS Code `Cmd+Shift+P` → *Shell Command: Install 'code' command in PATH*.
-5. Nel **Terminale**:
+1. Installa **Docker Desktop per Mac** per la tua architettura (*menu Apple → Informazioni su questo Mac → Chip*), avvialo e attendi lo stato *Engine running*.
+2. In **Docker Desktop**, vai su **Settings → Resources** e imposta **Memory** ad almeno **6 GB**, poi clicca su **Apply & restart**. La JVM di Lucene è configurata fino a 4 GB (`maxheap` in `src/lucene_env.py`); su macchine con 8 GB di RAM complessivi imposta 4 GB su Docker e modifica `maxheap` in `"2g"`.
+3. Verifica la presenza di Git con `git --version` nel Terminale (se richiesto da macOS, installa gli *Strumenti da riga di comando*).
+4. Installa **VS Code** e l'estensione **Dev Containers**. Per abilitare il comando `code` nel Terminale, in VS Code premi `Cmd+Shift+P` ed esegui *Shell Command: Install 'code' command in PATH*.
+5. Nel **Terminale**, clona il progetto e aprilo in VS Code:
    ```bash
    mkdir -p ~/progetti && cd ~/progetti
    git clone https://github.com/ant-ciuffreda/homework-5-Lucene.git
    cd homework-5-Lucene
    code .
    ```
-   Evita *Scrivania* e *Documenti* se sono sincronizzati con iCloud: la sincronizzazione dei file dell'indice rallenta tutto.
-6. `Cmd+Shift+P` → **Dev Containers: Reopen in Container**. Al primo avvio scarica l'immagine.
-7. Alla fine deve comparire `Smoke test OK`. Per rilanciarlo: `python -m src.smoke_test`
+   Evita *Scrivania* e *Documenti* se sincronizzati con iCloud, poiché la sincronizzazione dei file dell'indice rallenta le operazioni.
+6. Premi `Cmd+Shift+P` e seleziona **Dev Containers: Reopen in Container**.
+7. Alla fine deve comparire `Smoke test OK`. Per rilanciarlo:
+   ```bash
+   python -m src.smoke_test
+   ```
 
-Se `git push` chiede la password: GitHub non accetta quella dell'account. Serve un *Personal access token* (GitHub → Settings → Developer settings), che il Portachiavi di macOS ricorda dopo il primo uso.
+*(Nota: per `git push` su GitHub tramite HTTPS è necessario un Personal Access Token configurato in GitHub → Settings → Developer settings, salvabile nel Portachiavi macOS).*
 
 ### Linux
 
-`git clone https://github.com/ant-ciuffreda/homework-5-Lucene.git` → apri la cartella in VS Code → `F1` → **Dev Containers: Reopen in Container** → `Smoke test OK`.
-
-### Problemi già incontrati
-
-| Sintomo | Causa | Soluzione |
-|---|---|---|
-| Bloccato su "Connecting Dev Container", nel log `wsl -d docker-desktop` e `No space left on device` | Progetto aperto da Windows: VS Code usa la distribuzione interna di Docker, che è piccolissima | Seguire il percorso Windows qui sopra (Ubuntu + `code .` dal terminale Ubuntu) |
-| Avviso "The host 'wsl.localhost' was not found in the list of allowed hosts" | Cartella aperta da Windows come percorso di rete | **Cancel** → installare l'estensione WSL → riaprire con `code .` dal terminale Ubuntu |
-| `docker version` dentro Ubuntu non mostra *Server* | Integrazione WSL non attiva | Docker Desktop → Settings → WSL integration → Ubuntu |
-| (Mac) Il container si chiude o Python viene terminato durante l'indicizzazione | Poca memoria assegnata a Docker | Settings → Resources → Memory ≥ 6 GB, oppure `maxheap="2g"` |
-
-**Piano B senza installare niente:** sulla pagina GitHub del repo, **Code → Codespaces → Create codespace on main**. Usa lo stesso `.devcontainer` nel cloud (quota gratuita personale).
-
-Tutti i comandi si lanciano **dalla radice del repo, dentro il container**, con `python -m ...`.
-
-## Struttura
-
-| Percorso | Contenuto | Responsabile |
-|---|---|---|
-| `src/lucene_env.py` | avvio unico della JVM | B |
-| `src/loader.py` | lettura tabelle + normalizzazione | A |
-| `src/indexer.py` | costruzione indice Lucene | B |
-| `src/mergelist.py` | algoritmo MergeList | B |
-| `src/bruteforce.py` | oracolo senza Lucene | C |
-| `data/test/` | tabelle costruite a mano + `expected.json` | C |
-| `data/raw/` | dataset Mentor "tables" (non va su Git) | A |
-| `notebooks/` | statistiche sul dataset | A |
-| `experiments/` | script degli esperimenti → `results/*.csv` | C (+ B per indicizzazione) |
-| `demo/` | demo live (Streamlit, porta 8501) | C |
-
-## Ruoli, scadenze e presentazione
-
-Il piano giorno per giorno è in **[MILESTONES.md](MILESTONES.md)**.
-
-| Ordine in presentazione | Ruolo | Persona |
-|---|---|---|
-| 1 | A – Dati (introduzione + dataset) | Matteo |
-| 2 | B – Lucene (algoritmo + sfide tecniche) | Antonio |
-| 3 | C – Valutazione (esperimenti + demo) | Elena |
-
-## Regole del gruppo
-
-- Un branch per persona, merge su `main` tramite Pull Request.
-- I **contratti** in `loader.py`, `mergelist.py`, `bruteforce.py` non si cambiano senza avvisare tutti.
-- Ogni script che usa Lucene chiama `lucene_env.init()` prima degli import `org.apache.lucene...`.
-
-## Contratto di MergeList (confermato da B e C, 7/12)
-
-- `merge_list(reader, query_values, k, exclude_table=None) -> list[Result]`, in `src/mergelist.py`
-- ordinamento `sort_key` = overlap decrescente, poi `col_id` crescente **confrontato come stringa** (`"t#10" < "t#2"`);
-  `brute_force` usa la stessa chiave
-- le colonne con overlap 0 non vengono mai restituite
-- `query_values` va passato già normalizzato con `loader.normalize_value`
-- per gli esperimenti: `merge_list_with_stats(...)` restituisce anche le misure del costo; `open_index(dir)` apre il reader una volta sola
-  (`n_tie_candidates` = candidati a pari merito sulla soglia della top-k; `n_stored_read` ≤ k)
-
 ```bash
-python -m src.indexer --input data/raw/tables_10k.jsonl          # indice in indexes/tables_10k + riga in results/index_metrics.csv
-python -m src.mergelist --index-dir indexes/tables_10k rome milan turin
+git clone https://github.com/ant-ciuffreda/homework-5-Lucene.git
+cd homework-5-Lucene
+code .
 ```
+
+Poi in VS Code premi `F1` → **Dev Containers: Reopen in Container** e attendi il messaggio `Smoke test OK`.
+
+### Alternativa via GitHub Codespaces
+
+Se non vuoi installare l'ambiente in locale, sulla pagina GitHub della repository clicca su **Code → Codespaces → Create codespace on main**: verrà avviato lo stesso ambiente definito in `.devcontainer` nel cloud.
+
+### Risoluzione dei problemi comuni
+
+| Sintomo | Causa probabile | Soluzione |
+|---|---|---|
+| Blocco su "Connecting Dev Container" con `wsl -d docker-desktop` e `No space left on device` nel log | Progetto aperto da Windows usando la distribuzione interna di Docker | Seguire la procedura Windows da terminale Ubuntu con `code .` |
+| Avviso *"The host 'wsl.localhost' was not found in the list of allowed hosts"* | Cartella aperta da Windows come percorso di rete | Clicca **Cancel**, installa l'estensione **WSL** in VS Code e riapri con `code .` da Ubuntu |
+| `docker version` dentro Ubuntu non mostra *Server* | Integrazione WSL non attiva in Docker Desktop | Docker Desktop → **Settings → WSL integration** → attiva **Ubuntu** |
+| (macOS) Container chiuso o processo Python terminato durante l'indicizzazione | Memoria insufficiente assegnata a Docker | Imposta **Memory ≥ 6 GB** in Docker Desktop oppure riduci `maxheap` a `"2g"` |
+
+Tutti i comandi si lanciano **dalla radice della repository, dentro il container**, usando `python -m ...`.
+
+## Struttura del progetto
+
+| Percorso | Contenuto |
+|---|---|
+| `src/lucene_env.py` | Inizializzazione singola della JVM per PyLucene (`lucene_env.init()`) |
+| `src/loader.py` | Lettura delle tabelle, estrazione intestazioni/celle e normalizzazione dei valori |
+| `src/indexer.py` | Costruzione dell'indice inverso Apache Lucene e salvataggio metriche di indicizzazione |
+| `src/mergelist.py` | Implementazione dell'algoritmo MergeList, apertura del reader e statistiche di esecuzione |
+| `src/bruteforce.py` | Baseline / oracolo esaustivo senza indice Lucene per confronto e verifica |
+| `data/test/` | Tabelle costruite manualmente, casi di test (`casi.md`) e risultati attesi (`expected.json`) |
+| `data/raw/` | File del dataset Mentor (esclusi dal controllo versione Git) |
+| `notebooks/` | Notebook per l'analisi statistica esplorativa del dataset |
+| `experiments/` | Script per l'esecuzione degli esperimenti e salvataggio dei risultati in `results/*.csv` |
+| `demo/` | Applicazione dimostrativa interattiva in Streamlit (porta `8501`) |
 
 ## Dataset
 
-Scaricare `tables.tar.gz` dal GitLab del progetto Mentor (solo la cartella *tables*) e metterlo in `data/raw/`.
-Contiene un unico file `tables.json` da 15,3 GB in formato **JSON Lines** (una tabella per riga).
-Il formato dettagliato e le trappole osservate sono descritti in cima a `src/loader.py`.
+Scaricare l'archivio `tables.tar.gz` dal GitLab del progetto Mentor (cartella *tables*) e inserirlo in `data/raw/`. L'archivio contiene un unico file `tables.json` (circa 15,3 GB) in formato **JSON Lines** (una tabella per riga). Ulteriori dettagli sul formato sono documentati in `src/loader.py`.
 
-**Non estrarre l'archivio.** Per sviluppare si usa un campione delle prime 10.000 tabelle
-(terminale Ubuntu o Mac, dentro `data/raw/`):
+**Non estrarre l'archivio completo su disco.** Per lo sviluppo e le prove intermedie è possibile estrarre un prefisso di tabelle direttamente dallo stream compresso (da terminale Linux/macOS/WSL in `data/raw/`):
 
 ```bash
 tar xzOf tables.tar.gz | head -n 10000 > tables_10k.jsonl
 ```
 
-Il messaggio `Broken pipe` o `Cannot write` di `tar` è normale. Il dataset completo si usa
-solo per le statistiche finali e gli esperimenti, leggendolo direttamente dal `.tar.gz`.
+*(Eventuali messaggi `Broken pipe` o `Cannot write` di `tar` dopo `head` sono attesi).*
 
-| File | Tabelle | Uso |
+| File | Tabelle | Scopo |
 |---|---|---|
-| `tables_10k.jsonl` | 10.000 | Sviluppo e debug quotidiano |
-| `tables_100k.jsonl` | 100.000 | Prove intermedie + esperimento di scalabilità |
-| `tables.tar.gz` | ~550.000 | Statistiche ed esperimenti finali |
+| `tables_10k.jsonl` | 10.000 | Sviluppo e debug rapido |
+| `tables_100k.jsonl` | 100.000 | Test intermedi e analisi di scalabilità |
+| `tables.tar.gz` | ~550.000 | Statistiche complete ed esperimenti finali (letto direttamente in streaming) |
 
 ```bash
 tar xzOf tables.tar.gz | head -n 100000 > tables_100k.jsonl
 ```
 
-**Attenzione:** i campioni sono le *prime* N tabelle del file, non un campione casuale.
-Nessuna statistica da presentare va calcolata sui campioni.
+> **Avvertenza:** `tables_10k.jsonl` e `tables_100k.jsonl` contengono le *prime* $N$ tabelle del file e non un campione casuale; le statistiche finali del dataset vanno calcolate sull'intero archivio `tables.tar.gz`.
 
-## Decisioni (aggiornate l'8/12: descrivono il codice su `main`)
+## Esecuzione base
 
-Ogni decisione indica il file che la applica. Per cambiarne una: proposta nel gruppo, poi modifica del file **e** di questa sezione.
+Esempio di creazione di un indice su `tables_10k.jsonl` (output in `indexes/tables_10k` e riga aggiunta a `results/index_metrics.csv`) ed esecuzione di una query con `MergeList`:
 
-### Lettura e pulizia dei valori — A, `src/loader.py`
-- **Identificativo della tabella:** `_id["$oid"]`; colonna = `"<table_id>#<indice della colonna>"`.
-- **Testo della cella:** `cleanedText` (mai `innerHTML`: valori uguali avrebbero HTML diverso).
-- **Intestazioni:** le celle con `isHeader = true` o `type = "HEADER"` sono escluse dai valori, in qualunque riga;
-  nome della colonna = prima cella di intestazione dall'alto (vuoto se non c'è).
-- **Normalizzazione**, in quest'ordine: Unicode NFKC → minuscole → rimozione delle dimensioni delle icone di Wikipedia
-  (`23x15px`, `20px`: "23x15px France" e "France" diventano lo stesso valore) → spazi interni compattati → strip.
-- **Valori scartati:**
-  - senza nemmeno una lettera o una cifra (`●`, `?`, trattini);
-  - nulli: `""`, `—`, `–`, `-`, `--`, `null`, `none`, `nan`, `n/a`, `unknown`, `tbd`, `tba`;
-  - numerici, come nel paper JOSIE: interi e decimali con segno, separatori delle migliaia, `%` finale.
-    Restano valori testuali date (`12/05/1990`), punteggi (`3-1`), valute (`$5`), unità (`5 km`).
-- **Valori ripetuti** nella stessa colonna: conta il valore distinto (ogni colonna è un insieme).
-- **Effetto misurato sul dataset completo:** 14,1% delle colonne (346.965 su 2.469.387) resta senza valori e non viene indicizzato.
+```bash
+python -m src.indexer --input data/raw/tables_10k.jsonl
+python -m src.mergelist --index-dir indexes/tables_10k rome milan turin
+```
 
-### Indice — B, `src/indexer.py`
-- 1 documento Lucene = 1 colonna; ogni valore distinto è un termine del campo `val` (`StringField`: match esatto, nessun analyzer).
-- Colonne vuote scartate; valori oltre 32.766 byte scartati (limite di Lucene; sul dataset reale: 0).
-- `forceMerge(1)` alla fine: un solo segmento, tempi di MergeList più stabili.
-- `col_id` anche come doc values ordinati (`SortedDocValuesField`): MergeList ordina i pareggi con l'ordinale
-  (stesso ordine della stringa) e legge i campi memorizzati solo per i k risultati (PR #8: top-k identiche,
-  −38/40% di tempo sul completo, indice +3%). Un indice costruito prima di PR #8 funziona ma va ricostruito per il guadagno.
+## Specifiche tecniche e regole di implementazione
 
-### MergeList — B e C, `src/mergelist.py` e `src/bruteforce.py`
-- Contratto e ordinamento: vedi la sezione "Contratto di MergeList" qui sopra
-  (overlap decrescente, poi `col_id` crescente confrontato come stringa; overlap 0 mai restituito; la query va passata già normalizzata).
-- Negli esperimenti la tabella della query viene esclusa dai risultati (`exclude_table`), altrimenti vincerebbe sempre se stessa.
-
-### Verifica e misure — C e B
-- **Correttezza:** 11 tabelle costruite a mano (`data/test/`, 17 colonne, 17 casi in `casi.md`), 13 query con risultato
-  calcolato a mano (`expected.json`) e 136 combinazioni confrontate con il brute force (`tests/test_correctness.py`).
-- **Campioni:** `tables_10k` e `tables_100k` sono le *prime* N tabelle, non un campione casuale: servono per sviluppo
-  e scalabilità, **nessuna statistica da presentare si calcola sui campioni** (il 10k non è rappresentativo).
-- **Tempi:** mediana di più ripetizioni nella stessa sessione (tra sessioni diverse i tempi variano fino a 2×);
-  metriche di indicizzazione in `results/index_metrics.csv`.
-- **k negli esperimenti:** li sceglie C in `experiments/` (proposta iniziale: 1, 5, 10, 20).
+- **Inizializzazione JVM:** ogni modulo/script che utilizza Lucene deve invocare `lucene_env.init()` prima di importare classi `org.apache.lucene...`.
+- **Pulizia e normalizzazione (`src/loader.py`):**
+  - Identificativo tabella: `_id["$oid"]`; identificativo colonna: `"<table_id>#<indice_colonna>"`.
+  - Testo cella: campo `cleanedText` (evitando `innerHTML`).
+  - Intestazioni: le celle con `isHeader = true` o `type = "HEADER"` sono escluse dai valori in qualunque riga; il nome colonna corrisponde alla prima cella di intestazione dall'alto (se presente).
+  - Ordine di normalizzazione: Unicode NFKC → minuscole → rimozione dimensioni icone Wikipedia (es. `23x15px`, `20px`) → compattazione spazi interni → `strip()`.
+  - Valori scartati: stringhe prive di lettere o cifre; valori nulli/placeholder (`""`, `—`, `–`, `-`, `--`, `null`, `none`, `nan`, `n/a`, `unknown`, `tbd`, `tba`); valori numerici secondo la logica del paper JOSIE (interi e decimali con segno, separatori delle migliaia, `%` finale), mantenendo valori testuali come date (`12/05/1990`), punteggi (`3-1`), valute (`$5`), unità (`5 km`).
+  - Insieme per colonna: i valori ripetuti nella stessa colonna vengono deduplicati (ciascuna colonna è un insieme di termini distinti). Sul dataset completo, il 14,1% delle colonne (346.965 su 2.469.387) resta senza valori e non viene indicizzato.
+- **Indicizzazione Lucene (`src/indexer.py`):**
+  - Un documento Lucene corrisponde a una colonna non vuota; ogni valore distinto è indicizzato nel campo `val` come `StringField` (match esatto, nessun analyzer).
+  - Valori oltre il limite di 32.766 byte di Lucene vengono scartati (0 occorrenze riscontrate sul dataset completo).
+  - Esecuzione di `forceMerge(1)` al termine per consolidare l'indice in un singolo segmento.
+  - Campo `col_id` memorizzato e indicizzato anche come `SortedDocValuesField` per ordinare i pareggi tramite ordinale e leggere i campi memorizzati solo per i $k$ risultati finali.
+- **Contratto di MergeList e confronto (`src/mergelist.py`, `src/bruteforce.py`):**
+  - Firma principale: `merge_list(reader, query_values, k, exclude_table=None) -> list[Result]`.
+  - Criterio di ordinamento (`sort_key`): overlap decrescente, poi `col_id` crescente **confrontato come stringa** (es. `"t#10" < "t#2"`). `brute_force` adotta lo stesso criterio.
+  - Colonne con overlap 0 non vengono mai restituite; `query_values` deve essere già normalizzato tramite `loader.normalize_value`.
+  - Per gli esperimenti: `open_index(dir)` apre il reader una sola volta e `merge_list_with_stats(...)` espone le metriche di costo (inclusi `n_tie_candidates` e `n_stored_read <= k`). Negli esperimenti si imposta `exclude_table` per escludere la tabella di provenienza della query.
+- **Verifica e misurazioni:**
+  - Correttezza verificata su 11 tabelle manuali in `data/test/` (17 colonne, 17 casi in `casi.md`, 13 query con esito atteso in `expected.json`) e 136 confronti con `brute_force` in `tests/test_correctness.py`.
+  - I tempi di esecuzione vanno riportati come mediana di più ripetizioni nella stessa sessione (poiché tra sessioni diverse possono variare fino a $2\times$), registrando le metriche di indicizzazione in `results/index_metrics.csv` e i valori di $k$ scelti per gli esperimenti in `experiments/`.

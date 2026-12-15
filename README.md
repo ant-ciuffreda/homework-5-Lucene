@@ -99,7 +99,7 @@ Tutti i comandi si lanciano **dalla radice della repository, dentro il container
 | `experiments/` | Script per correttezza, efficienza, scalabilità, efficacia e grafici degli esperimenti |
 | `tests/` | Suite di test automatici (`test_loader.py`, `test_mergelist.py`, `test_indexer.py`, `test_correctness.py`) |
 | `results/` | CSV, JSON di riepilogo, giudizi di efficacia e grafici generati (`results/figures/`) |
-| `demo/` | Demo interattiva da terminale (`demo/app.py`) e generatore dei titoli Wikipedia (`demo/titoli.py`) |
+| `demo/` | Demo web (`demo/web_app.py`, Streamlit), demo da terminale (`demo/app.py`) e generatore dei titoli Wikipedia (`demo/titoli.py`) |
 
 ## Dataset
 

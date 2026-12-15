@@ -5,3 +5,6 @@ idx_smoke/
 __pycache__/
 .ipynb_checkpoints/
 .pytest_cache/
+demo/cronologia.jsonl
+demo/titoli.tsv
+.DS_Store

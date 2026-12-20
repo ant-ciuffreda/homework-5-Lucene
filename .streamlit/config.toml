@@ -1,0 +1,11 @@
+# Configurazione di Streamlit per la demo (demo/web_app.py).
+# Servono per aprire la demo da un tunnel (VS Code, devtunnel, cloudflared): senza queste due
+# righe Streamlit rifiuta la connessione continua (WebSocket) che arriva da un indirizzo diverso
+# da localhost, e la pagina resta bloccata sul caricamento. La demo non ha dati privati né accessi.
+[server]
+enableCORS = false
+enableXsrfProtection = false
+
+# Nasconde il pulsante "Deploy" e il menu per sviluppatori in alto a destra.
+[client]
+toolbarMode = "viewer"
